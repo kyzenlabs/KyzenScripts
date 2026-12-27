@@ -1,0 +1,2 @@
+# keep scripts byte for byte as tested
+*.lua -text linguist-language=Luau
