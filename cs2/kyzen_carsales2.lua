@@ -1,4 +1,4 @@
-local GAME = { name = "Car Sales 2", slug = "carsales2", brand = "Kyzen", version = "1.5.0", settings = 2, places = { [112626674737178] = true }, prefix = "[Car Sales 2]" }
+local GAME = { name = "Car Sales 2", slug = "carsales2", brand = "Kyzen", version = "1.9.0", settings = 3, places = { [112626674737178] = true }, prefix = "[Car Sales 2]" }
 
 --[[ Autofarm built from a client dump. Everything about the game itself is in 05_game.
 	Every server call goes through Ctx.fire / Ctx.ask, and what is not on the ALLOW list there is refused:
@@ -288,227 +288,83 @@ function Logic.nextStep(v, steps) -- the first step above v, or nil
 end
 
 -- [21_names.luau]
--- real makes and models for the game's invented names, taken from the player's earlier script. Only for reading: nothing is computed from it
-Logic.REAL_CODES = {
-	["rb3"] = "BMW Series 3",
-	["m3"] = "BMW M3",
-	["c63"] = "Mercedes-Benz AMG C63",
-	["e320"] = "Mercedes-Benz E-Class",
-	["rs8"] = "Audi RS8",
-	["rs7"] = "Audi RS7",
-	["k524"] = "Kia K5",
-	["k5"] = "Kia K5",
-	["k4"] = "Kia K4",
-	["k8"] = "Kia K8",
-	["ls420"] = "Lexus LS 420",
-	["m5"] = "BMW M5",
-	["m4"] = "BMW M4",
-	["m8"] = "BMW M8",
-	["m2"] = "BMW M2",
-	["n5"] = "BMW M5",
-	["n4"] = "BMW M4",
-	["elantra"] = "Hyundai Elantra",
-	["accord"] = "Honda Accord",
-	["land"] = "Toyota Land Cruiser",
-	["taurus"] = "Ford Taurus",
-	["yokon"] = "GMC Yukon",
-	["yukon"] = "GMC Yukon",
-	["camry"] = "Toyota Camry",
-	["newcamry"] = "Toyota Camry",
-	["avalon"] = "Toyota Avalon",
-	["kona"] = "Hyundai Kona",
-	["cruze"] = "Chevrolet Cruze",
-	["malibu"] = "Chevrolet Malibu",
-	["levante"] = "Maserati Levante",
-	["aurion"] = "Toyota Aurion",
-	["impala"] = "Chevrolet Impala",
-	["spark"] = "Chevrolet Spark",
-	["emgrand"] = "Geely Emgrand",
-	["soqoia"] = "Toyota Sequoia",
-	["sequoia"] = "Toyota Sequoia",
-	["cheryarrizo"] = "Chery Arrizo 8",
-	["lexusls"] = "Lexus LS 600h",
-	["camaro"] = "Chevrolet Camaro",
-	["cadinza"] = "Kia Cadenza",
-	["cadenza"] = "Kia Cadenza",
-	["serra"] = "GMC Sierra",
-	["serao"] = "GMC Sierra",
-	["sierra"] = "GMC Sierra",
-	["charger"] = "Dodge Charger",
-	["sonata"] = "Hyundai Sonata",
-	["altima"] = "Nissan Altima",
-	["sonera"] = "Hyundai Sonata",
-	["azera"] = "Hyundai Azera",
-	["optima"] = "Kia Optima",
-	["maxima"] = "Nissan Maxima",
-	["caprice"] = "Chevrolet Caprice",
-	["supra"] = "Toyota Supra",
-	["mustang"] = "Ford Mustang",
-	["tahoe"] = "Chevrolet Tahoe",
-	["patrol"] = "Nissan Patrol",
-	["telluride"] = "Kia Telluride",
-	["sportage"] = "Kia Sportage",
-	["palisade"] = "Hyundai Palisade",
-	["crown"] = "Toyota Crown",
-	["hilux"] = "Toyota Hilux",
-	["yaris"] = "Toyota Yaris",
-	["fusion"] = "Ford Fusion",
-	["altera"] = "Nissan Altima",
-	["aura"] = "Audi S4",
+-- real makes and models behind the game's invented names, one entry for every car. The make agrees with the game's own brand list (CarBrandsV60),
+-- the model is read out of the car's id; "" = the id names only the make. Cars whose id says nothing keep the name of the game.
+-- Only for reading: nothing is computed from it
+Logic.REAL_CARS = {
+	{ "Audi", { RS8 = "RS 8", Rs7 = "RS 7", Rs3 = "RS 3", AudiS4_2025 = "S4", Audi_A4_2013 = "A4", AudiR8V10 = "R8 V10", AuroV10 = "R8 V10" } },
+	{ "BMW", { BNW730_Limited = "730", BNW730 = "730", M6_13 = "M6", M3_23 = "M3", M3_10 = "M3", BMWM3E46 = "M3 E46", ["750Li_20"] = "750Li", M440i = "M440i", X7_19 = "X7", N5_25 = "M5", N5_2021 = "M5", BMNM5_18 = "M5", BMW_760_1 = "760", BMW_760 = "760", M8 = "M8", Series3 = "3 Series", M323 = "M2", ["M4-2024"] = "M4", M42015 = "M4", Z4 = "Z4", X8 = "X8", X8_Gold = "X8 Gold", X8_Limited = "X8 Limited", BMN340Demon = "340" } },
+	{ "Bentley", { FlyingSpur_2027 = "Flying Spur", Bentley = "", Betely = "", Bacalar2020 = "Bacalar", Bentara27 = "", BentraGT = "Continental GT", Continental = "Continental", Bentayga = "Bentayga", Bentyaga = "Bentayga", Continental_13 = "Continental", BentonGT = "Continental GT" } },
+	{ "Mercedes-Benz", { ["190E"] = "190E", SLR_2007 = "SLR McLaren", ["300sl"] = "300 SL", S500_Brabus = "S500 Brabus", Brabus_Class = "G-Class Brabus", AMG_Limited = "AMG", C63_08 = "C63 AMG", C63_14 = "C63 AMG", AMG_18 = "C63 AMG", ZesterV8Turbo = "C63 AMG", A45_20 = "A45 AMG", GLE63 = "GLE 63 AMG", E320 = "E320", AMG_SL = "AMG SL", Merceda21 = "", AmgOne = "AMG ONE", GT63S = "AMG GT 63 S", GL2017 = "GL-Class", VClassa20 = "V-Class", ["G-Class"] = "G-Class", C500_18 = "C500", C500 = "C500", C500_2 = "C500", SLS_14 = "SLS AMG", BenzerShabah_N36 = "S-Class W140", XClassa18_N33 = "X-Class" } },
+	{ "Maybach", { MaybachVision = "Vision 6", ["S-Klasse2022_2"] = "S-Class", ["S-Klasse2022"] = "S-Class", Strola = "Exelero", MaybarGLX600_N36 = "GLS 600" } },
+	{ "Bugatti", { ChironProfilee = "Chiron Profilee", Bugatti_1992 = "EB110", Chiron = "Chiron", Divo = "Divo", BugattiW16Mistral = "W16 Mistral", Centodisa_N33 = "Centodieci", Tourbilo_N33 = "Tourbillon" } },
+	{ "Cadillac", { Escaled22 = "Escalade", ["2024CadillacEscalade"] = "Escalade", CTS_17 = "CTS", CadillacCT4_2024 = "CT4", CaderraBiarra_N34 = "Biarritz", CT5Blackwinga_N33 = "CT5-V Blackwing" } },
+	{ "Changan", { UNI_V_2024 = "UNI-V" } },
+	{ "Chery", { CheryArrizo8_2023 = "Arrizo 8" } },
+	{ "Chevrolet", { LumiraSSUte_N36 = "Lumina SS Ute", Caprice_Police = "Caprice Police", Caprice_Limited = "Caprice", OldCaprice = "Caprice", Caprice_SS = "Caprice SS", Caprice11 = "Caprice", Caprice8 = "Caprice", Malibu_19 = "Malibu", Selvrado_12 = "Silverado", Lumira08 = "Lumina", Tahoe2025 = "Tahoe", ["2019ChevroletTahoeLS"] = "Tahoe LS", Tahoe22 = "Tahoe", Tahoe12 = "Tahoe", Tahoe_2024_Standard = "Tahoe", Cruze25 = "Cruze", Cruze2015 = "Cruze", CorvetteC8 = "Corvette C8", CorvetteC6_ZR1 = "Corvette C6 ZR1", CorverZRX_N34 = "Corvette ZR1X", Impala14 = "Impala", Spark21 = "Spark", Suburbano21 = "Suburban", Camaro2017 = "Camaro", Camaro17 = "Camaro", CavaroZ = "Camaro ZL1" } },
+	{ "Chrysler", { Chr_300c = "300C", Chrysler300SRT_2020 = "300 SRT" } },
+	{ "Daewoo", { Damas = "Damas" } },
+	{ "Dodge", { Demon = "Challenger SRT Demon", Chalenger15 = "Challenger", ViperACR = "Viper ACR", FiperGTSR_N37 = "Viper GTS-R", SuperCharge_1970 = "Charger", ChargerDaytona_24 = "Charger Daytona", DodgeroDaytono_N34 = "Charger Daytona", ["2021BullhornPuebloHellcat"] = "Durango SRT Hellcat", Charger_SRT_2014 = "Charger SRT", Charger_Hellcat_2021 = "Charger Hellcat", Charger_GT_2020 = "Charger GT", Charger_SXT_2020 = "Charger SXT" } },
+	{ "RAM", { RamTRX = "TRX" } },
+	{ "Ferrari", { Laferrari = "LaFerrari", Ferrari_1962 = "", Enzo = "Enzo", Daytona = "Daytona SP3", F40 = "F40", Cilindri = "12Cilindri", F12tdf = "F12tdf", Ferarri21 = "", Ferrar = "", Faroni488GTB = "488 GTB", F8 = "F8", FaroniPurosangue = "Purosangue", Faroni849_V58 = "849 Testarossa", Faroni80 = "F80", FaroniF50_N33 = "F50", StradaL17 = "SF90 XX" } },
+	{ "Fiat", { Puntora99 = "Punto" } },
+	{ "Ford", { GT = "GT", Bronco2023 = "Bronco", Taurus26_Limited = "Taurus", Taurus26_3 = "Taurus", Taurus26_2 = "Taurus", Taurus26_1 = "Taurus", Taurus10 = "Taurus", Turuse24_Limited = "Taurus", Turuse24 = "Taurus", Fusion10 = "Fusion", Raptor = "F-150 Raptor", SHILPY14 = "Mustang Shelby", FokusaST19 = "Focus ST", SMaxa20 = "S-Max", DarkHorse = "Mustang Dark Horse", Mostange15 = "Mustang", F150_Raptor_2025 = "F-150 Raptor", ["FordF-150Raptor"] = "F-150 Raptor", F150_2022 = "F-150", CrownVictoria_PI_2008 = "Crown Victoria Police", FordF510_V58 = "F-150" } },
+	{ "Shelby", { Shelby_1965 = "Cobra" } },
+	{ "GAC", { EMPOW = "Empow" } },
+	{ "GMC", { Hammer = "Hummer EV", GMC_Seirra = "Sierra", GMC_Seirra_2 = "Sierra", Serra = "Sierra", Serra21 = "Sierra", Sierra21 = "Sierra", Serra2018 = "Sierra", Yukon1993 = "Yukon", GMC_Y = "Yukon", Yokon24 = "Yukon", DuneX = "Sierra Classic", DuneXTour = "Sierra Classic Camper" } },
+	{ "Genesis", { G80_1 = "G80", G80_3 = "G80", G80_2 = "G80 Sport", G80_1_3 = "G80", G90 = "G90", GenesisG80_2015 = "G80", JV702022 = "GV70", J802022 = "G80", ["GenesisG70_2022_2.0T"] = "G70 2.0T" } },
+	{ "Honda", { Accord_08 = "Accord", Civic_00 = "Civic", Accord17 = "Accord", Accord17_Limited = "Accord Eid", Accord24 = "Accord", Accord_2024_Standard = "Accord" } },
+	{ "Hongqi", { Hongqi = "" } },
+	{ "Hyundai", { Sonata24_1_Police = "Sonata Undercover", N_Vision = "N Vision 74", Sonata2016 = "Sonata", Sonata2016_2 = "Sonata", Sonata24_2 = "Sonata", Sonata24_1 = "Sonata", Sonata24_3 = "Sonata", Sonata24_3_Limited = "Sonata Eid", Sonata24 = "Sonata", Sonata13 = "Sonata", Sonata2 = "Sonata", Sonata1 = "Sonata", SoniraWrap_V58 = "Sonata", Accent_1 = "Accent", Accent_2 = "Accent", ["2012HyundaiAccent"] = "Accent", Azera21_3 = "Azera", Azera21_2 = "Azera", Azera21_1 = "Azera", Azira24 = "Azera", Azera18 = "Azera", Elantra18 = "Elantra", Elantra15_1 = "Elantra", Elantra15_2 = "Elantra", Elantra3 = "Elantra", Elantra2 = "Elantra", Elantra1 = "Elantra", Elantra2020 = "Elantra", Elantra2011 = "Elantra", ElentraNLine24 = "Elantra N Line", PALISADE = "Palisade", Sentafe = "Santa Fe", Kona24 = "Kona" } },
+	{ "Infiniti", { Infiniti_QX80_2022 = "QX80", InfinitiQX80 = "QX80" } },
+	{ "Jaguar", { Jagaro22 = "", Jagaro21 = "" } },
+	{ "Jeep", { GrandWagona22 = "Grand Wagoneer", ["2013Wrangler"] = "Wrangler", CherokaTrakhok_N34 = "Grand Cherokee Trackhawk" } },
+	{ "Geely", { Emgrand_2023 = "Emgrand" } },
+	{ "Jetour", { T2 = "T2" } },
+	{ "Kia", { Forte_10 = "Forte", K8_1 = "K8", K8 = "K8", K823 = "K8", Optima16 = "Optima", Optima19 = "Optima", K524_1 = "K5", K524_2 = "K5", ["21K5"] = "K5", K5_2019_GTLine = "K5 GT-Line", K4 = "K4", Telluride21 = "Telluride", Sportage2023 = "Sportage", Cadenza22 = "Cadenza", Cadinza17 = "Cadenza", Cadinza17_2 = "Cadenza", Cadinza15 = "Cadenza", Cadinza15_Limited = "Cadenza Eid" } },
+	{ "Koenigsegg", { Konic = "", Gemera = "Gemera", KonicGemaraHV8_N36 = "Gemera HV8", JaskoAttack_V58 = "Jesko Attack" } },
+	{ "Lamborghini", { Fenomeno2025 = "Fenomeno", LPI_19 = "LPI 800-4", Reventon = "Reventon", LamboUrus = "Urus", Revuelto = "Revuelto", Centenario = "Centenario", SentarioConvertible_N35 = "Centenario Roadster", Vision19 = "V12 Vision GT", Terzo = "Terzo Millennio", Lambo2 = "Huracan", LamborghiniHuracanEVO = "Huracan Evo", Sieena = "Sian", Aventador2025 = "Aventador", Roadster14 = "Roadster", MorsieloWide_V70 = "Murcielago Widebody" } },
+	{ "Lexus", { Lexus_ES = "ES", LexeusEs2022 = "ES", Lexus_Is = "IS", IS350_2023 = "IS 350", LX570 = "LX 570", ["2008LexusLS600h"] = "LS 600h", LexusLc500 = "LC 500", LX600_Tagaled = "LX 600", LX660_Tagaled = "LX 600", LX660 = "LX 600 Sport", LX600 = "LX 600", LX600_2 = "LX 600", LX6002 = "LX 600", LS = "LS", LS420_2001 = "LS 430", Lexus_RX350_2024 = "RX 350", LexiraLFR_N36 = "LFR" } },
+	{ "Lucid", { LucidAir = "Air" } },
+	{ "MG", { MG7_2025 = "7", MG_GT_2022 = "GT" } },
+	{ "Maserati", { Levante_19 = "Levante" } },
+	{ "Mazda", { RX7_UD = "RX-7", Mazda3 = "3", ["CX-5"] = "CX-5" } },
+	{ "McLaren", { MP4 = "MP4-12C", ["McLaren-P1"] = "P1", Mekleren570 = "570S", ["765LT"] = "765LT", McLarenW1 = "W1", SolaraL17 = "Elva" } },
+	{ "Mini", { Mini14 = "Cooper", MiniEV = "Electric" } },
+	{ "Mitsubishi", { Lancer_1999 = "Lancer" } },
+	{ "Nissan", { SILVIA_98 = "Silvia", S13_13 = "S13", Altima_S_2023_Limited = "Altima S", Altima_S_2023 = "Altima S", Altima_SL_2023 = "Altima SL", Altima08 = "Altima", GTRNismo23 = "GT-R Nismo", GTRR34 = "Skyline GT-R R34", LimitedDDSN = "Datsun", DDSN16 = "Datsun", DddsnMfjor_V58 = "Datsun", Titan_19 = "Titan", Patrol18 = "Patrol", Patrol = "Patrol", PatrolSafariY61 = "Patrol Safari Y61", SuperSafariY61 = "Patrol Super Safari Y61", Patrol25_Platinum = "Patrol Platinum", Patrol25_LE = "Patrol LE", NissanZ2025 = "Z", Maxima2023 = "Maxima", Sunny_2024 = "Sunny", Maxina98_V70 = "Maxima", Zed280_V70 = "280Z" } },
+	{ "Pagani", { Huayra = "Huayra", ZondoR_N33 = "Zonda R" } },
+	{ "Pininfarina", { PininfarinaTeorema = "Teorema" } },
+	{ "Porsche", { Porsche_Spider = "918 Spyder", Porsche_1992 = "", GT3_22 = "911 GT3", GT3RSBody = "911 GT3 RS", Cayman_17 = "Cayman", Cayenne22 = "Cayenne", PanameroTurbo_N33 = "Panamera Turbo" } },
+	{ "Rimac", { Concept1 = "Concept One" } },
+	{ "Alfa Romeo", { Alfa_16 = "", Romer33S_V58 = "33 Stradale" } },
+	{ "Rolls-Royce", { Culinan25 = "Cullinan", Culinan = "Cullinan", Ghost25 = "Ghost", Rolls_Gost = "Ghost", Rolls16 = "Dawn", Specter = "Spectre", Phantom = "Phantom", MarinaL17 = "Boat Tail" } },
+	{ "Land Rover", { RoverSport = "Range Rover Sport", RangeRover = "Range Rover", RangeRoverSVAutobiography_2017 = "Range Rover SV Autobiography", ["LandRover-Defender-110"] = "Defender 110", LandRoverDefender90 = "Defender 90", LandRoverDefender90_2 = "Defender 90", RovierUAE = "" } },
+	{ "SSC", { ["SSC-Tuatara"] = "Tuatara" } },
+	{ "Seat", { SeatraLeona22 = "Leon" } },
+	{ "Aston Martin", { Valk = "Valkyrie", Zagato = "Vanquish Zagato", Vantage_19 = "Vantage", Vantage = "Vantage", Aston_22 = "", AstonMartinValhalla = "Valhalla", AstonMartinVictor = "Victor" } },
+	{ "Subaru", { Legasira06 = "Legacy", SubiraWRS19 = "WRX STI", Imprezo22B_N33 = "Impreza 22B" } },
+	{ "Tesla", { Cybertruck = "Cybertruck" } },
+	{ "Toyota", { AE68 = "AE86", Supra = "Supra", SupraMKV = "GR Supra", Land24 = "Land Cruiser", Land_17 = "Land Cruiser", Land15 = "Land Cruiser", Land20 = "Land Cruiser", Land_07_4 = "Land Cruiser", Land_07_3 = "Land Cruiser", Land_07_2 = "Land Cruiser", Land_07_1 = "Land Cruiser", LandCruser = "Land Cruiser", LandCruser2 = "Land Cruiser", Land25_VXR = "Land Cruiser VXR", Land25_GXR = "Land Cruiser GXR", Land98_GXR = "Land Cruiser GXR", RB3_08_1 = "Land Cruiser 70", RB3_08_2 = "Land Cruiser 70", RB3_21_3_Rare = "Land Cruiser 70", RB3_21_1 = "Land Cruiser 70", RB3_21_2 = "Land Cruiser 70", RB3_25_2 = "Land Cruiser 70", RB3 = "Land Cruiser 70", Shas2026_V58 = "Land Cruiser 79", ShasMfjor_V58 = "Land Cruiser 79", Hilux_2005 = "Hilux", Hilux_13 = "Hilux", Hilux13 = "Hilux", Hilux13_2 = "Hilux", Hilux15 = "Hilux", Hilux = "Hilux", Camry_97 = "Camry", Camry_2001 = "Camry", Camry_2001_1 = "Camry", Camry4 = "Camry", Camry6 = "Camry", Camry8 = "Camry", Camry11 = "Camry", Camry16 = "Camry", Camry20 = "Camry", Camry21_2 = "Camry", Camry21_2_Limited = "Camry Eid", Camry21_1 = "Camry", Camry22 = "Camry", Camry23 = "Camry", Camry_2025_Standard = "Camry", NewCamry25_2 = "Camry", NewCamry25_1 = "Camry", Camry_2025 = "Camry", Camry_2018_LE = "Camry LE", Camry25_Limited = "Camry Limited", Camry25_Limited2 = "Camry Limited", Yaris17_2 = "Yaris", Yaris17 = "Yaris", Yaris = "Yaris", Soqoia = "Sequoia", Aurion12 = "Aurion", Aurion7 = "Aurion", Prado24 = "Land Cruiser Prado", Fortuna22 = "Fortuner", FGCruiser17 = "FJ Cruiser", Crown = "Crown", Avalon12 = "Avalon", Avalon_2022_Limited = "Avalon", Avalon_2022 = "Avalon", RAV4_2021 = "RAV4", CresiraGrande_V70 = "Cressida Grande", CrossL17 = "Corolla Cross", MetroRS = "Yaris RS" } },
+	{ "Volkswagen", { GTI_16 = "Golf GTI" } },
+	{ "Isuzu", { Tow = "Tow Truck", CarCarrier = "Tow Truck Premium" } },
+	{ "Ariel", { ArielNomad2016 = "Nomad" } },
+	{ "Brabus", { BravonSahra6x6_N34 = "6x6", DaniGCross = "G-Class" } },
+	{ "W Motors", { LykanoHyper_N33 = "Lykan HyperSport" } },
+	{ "Devel", { Devra16_N33 = "Sixteen" } },
+	{ "KTM", { KetorXBolt_V70 = "X-Bow GT-XR" } },
+	{ "Artega", { ArgoGT = "GT" } },
+	{ "Pontiac", { GranTurismo70 = "GTO" } },
 }
-Logic.REAL_NAMES = {
-	["rodster"] = "Tesla Roadster",
-	["fenomenos"] = "Lamborghini Fenomeno",
-	["varoni"] = "Ferrari F40",
-	["bacero"] = "Bentley Bacalar",
-	["bentarra"] = "Bentley Flying Spur",
-	["ditoni"] = "Ferrari Daytona",
-	["yurus"] = "Lamborghini Urus",
-	["viojner"] = "N/A Viojner",
-	["gtnismo"] = "Nissan GT-R Nismo",
-	["galangdemon"] = "Dodge Challenger SRT Demon",
-	["fiper"] = "Dodge Viper ACR",
-	["hammera"] = "N/A Hammera",
-	["branco"] = "Ford Bronco",
-	["skyline"] = "Nissan GT-R Skyline R34",
-	["supry"] = "Toyota Supra",
-	["rx"] = "Mazda RX-7",
-	["rovalto"] = "Lamborghini Revuelto",
-	["heura"] = "Pagani Huayra",
-	["goster"] = "Rolls Royce Ghost",
-	["dedsona"] = "Nissan Ddsen",
-	["teutara"] = "SSC Tuatara",
-	["audira"] = "Audi RS7",
-	["escali"] = "Cadillac Escalade",
-	["quxan"] = "Infinity QX80",
-	["doringo"] = "Dodge Durango SRT Hellcat",
-	["pradr"] = "Toyota Land Cruiser Prado",
-	["tahiro"] = "Chevrolet Tahoe",
-	["blasd"] = "Hyundai Palisade",
-	["cadiract"] = "Cadillac CT4",
-	["rangera"] = "Range Rover SV Autobiography",
-	["kronza"] = "Toyota Crown",
-	["generaj"] = "Toyota Land Cruiser J80",
-	["altera"] = "Nissan Altima",
-	["kimora"] = "Toyota Camry",
-	["sonera"] = "Hyundai Sonata",
-	["santaf"] = "Hyundai Santa Fe",
-	["generajv"] = "Genesis GV70",
-	["c"] = "Kia K4",
-	["alantar"] = "Hyundai Elantra",
-	["mgara"] = "MG Motor 7",
-	["q"] = "Kia K5 GT-Line",
-	["telluri"] = "Kia Telluride",
-	["unixv"] = "Changan UNI-V",
-	["charjerocrt"] = "Dodge Charger SRT",
-	["sportana"] = "Mazda CX-5",
-	["ambara"] = "Mercedes-Benz GL-Class",
-	["mazdr"] = "Mazda 3",
-	["sbakir"] = "Chevrolet Spark",
-	["accenj"] = "Hyundai Accent",
-	["crownvictora"] = "Ford Crown Victoria",
-	["serao"] = "Mercedes-Benz AMG ONE",
-	["chiror"] = "Bugatti Chiron",
-	["maybar"] = "Mercedes-Benz Maybach Vision",
-	["mekleren"] = "McLaren P1",
-	["divao"] = "Bugatti Divo",
-	["spocra"] = "Rolls-Royce Specter",
-	["borcha"] = "Porsche GT3 RS",
-	["lambo"] = "Lamborghini Huracan",
-	["avandor"] = "Lamborghini Aventador",
-	["baybar"] = "Mercedes-Benz S-Class",
-	["culinar"] = "Rolls-Royce Cullinan",
-	["fantur"] = "Rolls-Royce Phantom",
-	["blackhorse"] = "Ford Mustang Dark Horse",
-	["bentyagr"] = "Bentley Bentayga",
-	["ranger"] = "Range Rover Autobiography",
-	["lucaid"] = "Lucid Air",
-	["syper"] = "Tesla Cybertruck",
-	["gcross"] = "Mercedes-Benz G-Class",
-	["lexira"] = "Lexus LX600",
-	["gtclass"] = "Mercedes-Benz AMG GT-63 S",
-	["audlra"] = "Audi RS8",
-	["n"] = "BMW M5",
-	["defenda"] = "Land Rover Defender 110",
-	["caeenr"] = "Porsche Cayenne",
-	["corver"] = "Chevrolet Corvette C8",
-	["charjerohelksa"] = "Dodge Charger Hellcat",
-	["christosrt"] = "Chrysler 300 SRT",
-	["tclass"] = "Mercedes-Benz AMG C63",
-	["azora"] = "Hyundai Azera",
-	["auras"] = "Audi S4",
-	["raftrx"] = "Dodge RAM TRX",
-	["crucer"] = "Toyota Land Cruiser",
-	["yakon"] = "GMC Yukon",
-	["sierro"] = "GMC Sierra",
-	["shilpa"] = "Ford Mustang Shelby",
-	["ceres"] = "BMW Series 3",
-	["j"] = "Genesis G90",
-	["tori"] = "Ford Taurus",
-	["charjerogt"] = "Dodge Charger GT",
-	["lexiraas"] = "Lexus ES",
-	["rafterf"] = "Ford F150 Raptor",
-	["patrel"] = "Nissan Patrol",
-	["siora"] = "GMC Sierra",
-	["avalyn"] = "Toyota Avalon",
-	["kadi"] = "Kia Cadenza",
-	["raptor"] = "Ford Raptor",
-	["kora"] = "Hyundai Kona",
-	["sonira"] = "Hyundai Sonata",
-	["ramarro"] = "Chevrolet Camaro",
-	["sqora"] = "Toyota Sequoia",
-	["optoma"] = "Kia Optima",
-	["helix"] = "Toyota Hilux",
-	["charjero"] = "Dodge Charger SXT",
-	["akura"] = "Honda Accord",
-	["alanter"] = "Hyundai Elantra",
-	["ariza"] = "Chery Arrizo 8",
-	["maxina"] = "Nissan Maxima",
-	["cemora"] = "Toyota Camry",
-	["empora"] = "GAC Motor EMPOW",
-	["mgeragt"] = "MG Motor GT",
-	["yarsr"] = "Toyota Yaris",
-	["azeora"] = "Hyundai Azera",
-	["searo"] = "GMC Sierra",
-	["cadi"] = "Kia Cadenza",
-	["titanx"] = "Toyota RAV4",
-	["aurian"] = "Toyota Aurion",
-	["acora"] = "Honda Accord",
-	["jeliraemgrand"] = "Geely Emgrand",
-	["capas"] = "Chevrolet Caprice",
-	["kemora"] = "Toyota Camry",
-	["aurioz"] = "Toyota Aurion",
-	["optira"] = "Kia Optim",
-	["craoz"] = "Chevrolet Cruze",
-	["lexirals"] = "Lexus LS 420",
-	["fusior"] = "Ford Fusion",
-	["audiraa"] = "Audi A4",
-	["krause"] = "Chevrolet Cruze",
-	["solira"] = "Nissan Sunny",
-	["altira"] = "Nissan Altima",
-	["land"] = "Toyota Land Cruiser",
-	["rb"] = "BMW Series 3",
-	["e"] = "Mercedes-Benz E-Class",
-	["m"] = "BMW M3",
-	["rs"] = "Audi RS7",
-	["landroverdefender"] = "Land Rover Defender 110",
-}
--- the real name behind a car, or nil. key = the game's id (Camry21_2), shown = the name the game shows (Cemora)
-function Logic.realName(key, shown)
-	local s = tostring(key)
-	for _, token in { string.match(s, "^(%a+%d+)") or "", string.match(s, "^(%a+)") or "" } do
-		local hit = Logic.REAL_CODES[string.lower(token)]
-		if hit then
-			return hit
-		end
+local REAL: any = {}
+for _, make in Logic.REAL_CARS do
+	for key, model in make[2] :: any do
+		REAL[key] = make[1] .. (model ~= "" and " " .. model or "")
 	end
-	for _, name in { s, tostring(shown or "") } do
-		local hit = Logic.REAL_NAMES[string.lower((string.gsub(name, "[%d%s_%-]", "")))]
-		if hit then
-			return hit
-		end
-	end
-	return nil
+end
+-- the real name behind a car, or nil. key = the game's id (Camry21_2). The shown name does not help: Lexira stands for an ES, an LS and an LX
+function Logic.realName(key): string?
+	return REAL[tostring(key)]
 end
 
 -- [22_market.luau]
@@ -533,12 +389,31 @@ function Logic.deal(car, price, percent, broken)
 	local resale = math.floor((math.max(top, price) + fix) * (1 + percent / 100))
 	return { cost = cost, fix = fix, resale = resale, profit = resale - cost, share = cost > 0 and (resale - cost) / cost or 0 }
 end
-Logic.RANKS = { "Common", "Rare", "Epic", "Legendary", "Limited" }
-function Logic.carRank(car, limited)
-	if limited or car.IsLimited == true then
-		return 5
+-- the rarity the game itself shows in its car index: the highest value of the car against these steps (CarIndexConfigV66.Tiers, client 74615 buildCars).
+-- RarityRank of a car is something else: 1 for nearly every car, whatever it costs
+Logic.RANKS = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Limited" }
+Logic.TIERS = { 1e5, 5e5, 1e6, 5e6 }
+function Logic.tiersOf(index): any -- the steps out of the live module, nil when it looks different after an update
+	local out = {}
+	for i, t in type(index) == "table" and type(index.Tiers) == "table" and index.Tiers or {} do
+		if type(t) ~= "table" or type(t[1]) ~= "number" or t[3] ~= Logic.RANKS[i] then
+			return nil
+		end
+		out[i] = t[1]
 	end
-	return math.clamp(math.floor(tonumber(car.RarityRank) or 1), 1, 4)
+	return #out == #Logic.RANKS - 1 and out or nil
+end
+function Logic.carRank(car, limited, tiers)
+	if limited or car.IsLimited == true then
+		return #Logic.RANKS
+	end
+	local top = tonumber(car.MaxPrice) or 0
+	for i, step in tiers or Logic.TIERS do
+		if top < step then
+			return i
+		end
+	end
+	return #Logic.RANKS - 1
 end
 Logic.MARKET_SORT = {
 	["Best profit"] = function(r) return -r.profit end,
@@ -599,6 +474,52 @@ function Logic.nextHouse(name, places, skip: string?): string?
 		end
 	end
 	return best
+end
+
+-- [22_workshop.luau]
+-- the levels that cost cash. The last level of each costs Robux (dump: IsForRobux on engine 3, turbo 4, nitro 4) and is never asked for
+Logic.CASH_LEVELS = { EngineLvl = 2, AccelerationLvl = 3, NitroLvl = 3 }
+-- what is still to buy for a car. top = its MaxPrice, levels = { section = level now }, costs = Settings.UpgradeLevelCosts,
+-- cards = { section = { { level = } } , Wrap = { { name =, price = } } }, owned(name) -> boolean, o = { EngineLvl, AccelerationLvl, NitroLvl, Wrap = on or off, least = cheapest wrap }
+function Logic.shopPlan(top, levels, costs, cards, owned, o): any
+	local out = {}
+	for _, section in { "EngineLvl", "AccelerationLvl", "NitroLvl" } do
+		local now = tonumber(levels[section]) or 0
+		for level = now + 1, o[section] and Logic.CASH_LEVELS[section] or 0 do
+			local card = false
+			for _, c in cards[section] or {} do
+				card = card or c.level == level
+			end
+			local part = tonumber(costs and costs[tostring(level)])
+			if not card or not part then
+				break -- a level is sold only after the one before it
+			end
+			table.insert(out, { section = section, level = level, price = math.floor(top * part) })
+		end
+	end
+	local wraps = {}
+	for _, c in o.Wrap and cards.Wrap or {} do
+		if c.price >= (o.least or 0) and not owned(c.name) then
+			table.insert(wraps, { section = "Wrap", name = c.name, price = c.price })
+		end
+	end
+	table.sort(wraps, function(a, b) -- the most money first: each one takes the same time
+		if a.price == b.price then
+			return a.name < b.name
+		end
+		return a.price > b.price
+	end)
+	return table.move(wraps, 1, #wraps, #out + 1, out)
+end
+-- what one dollar of upgrades brings back beyond itself. percent = over the value, sellAt = asking price in percent, share = what customers offer of it
+function Logic.shopFactor(percent, sellAt, share): number
+	return (1 + percent / 100) * (sellAt / 100) * share - 1
+end
+-- does a car of w x l studs, turned by look (x, z of its direction, seen from the bay), standing at x, z reach into the bay of hx, hz (half sizes)?
+function Logic.touchesBay(x, z, lookX, lookZ, w, l, hx, hz): boolean
+	local ex = math.abs(lookX) * l / 2 + math.abs(lookZ) * w / 2
+	local ez = math.abs(lookZ) * l / 2 + math.abs(lookX) * w / 2
+	return math.abs(x) < hx + ex and math.abs(z) < hz + ez
 end
 
 -- [23_flip.luau]
@@ -673,7 +594,7 @@ function Logic.flipNo(r, o)
 		return "broken"
 	elseif o.maxPrice > 0 and r.price > o.maxPrice then
 		return "too expensive"
-	elseif r.profit <= 0 or r.profit < o.minCash then
+	elseif (r.total or r.profit) <= 0 or (r.total or r.profit) < o.minCash then -- total = with its upgrades
 		return "too little profit"
 	end
 	return nil
@@ -708,6 +629,37 @@ function Logic.askMore(offer, asking, how, luck, chanceFor)
 end
 function Logic.luck(luck, took, left) -- up after a yes, down after a no, far down when the customer walked away
 	return math.clamp(luck * (took and 1.25 or left and 0.5 or 0.75), 0.2, 4)
+end
+-- customers who never say yes are not asked any more (live 27.12.: 0 of 1,604). luck at its floor = the noes of a version that did not count them
+Logic.NOES = 12
+function Logic.stopAsking(noes, luck): boolean
+	return noes >= Logic.NOES or noes == 0 and luck <= 0.2
+end
+-- a car that brings much less than usual takes a place and about the same time as a good one
+function Logic.smallDeal(profit, typical): boolean
+	return typical > 0 and profit < typical * 0.35
+end
+-- seconds of the way to a seller. far = studs from here, stop = studs from the nearest stop of the phone
+function Logic.waySeconds(far, stop): number
+	return far <= 40 and 0.3 or far <= 330 and 1.2 or 4 + math.floor((stop or 0) / 250)
+end
+-- seconds without a customer before the next tour, while cars are still on sale. room = cars that can be bought now, size = places of the garage
+function Logic.restockWait(room, size): number
+	return room >= math.max(2, math.ceil(size / 4)) and 3 or 20
+end
+-- sales = { { at, profit } }, now, since = start of the measuring -> cars and money per second of the last half hour, nil = too early to say
+function Logic.pace(sales, now, since): (number?, number?)
+	local from = math.max(since, now - 1800)
+	local n, money = 0, 0
+	for _, s in sales do
+		if s[1] >= from then
+			n, money = n + 1, money + s[2]
+		end
+	end
+	if n < 5 or now - from < 60 then
+		return nil, nil
+	end
+	return n / (now - from), money / (now - from)
 end
 
 -- [24_missions.luau]
@@ -757,6 +709,10 @@ function Logic.missionClaims(state, lang, nameOf)
 		end
 	elseif daily.AllClaimed == true and daily.MasterClaimed ~= true then
 		table.insert(out, { action = "ClaimMaster", dailyId = daily.ResetTime, set = 1 })
+	end
+	local path = state.Path -- the long list P01 to P48 [74564:690]
+	if type(path) == "table" and type(path.Current) == "table" and path.Current.Ready == true and path.Index ~= nil then
+		table.insert(out, { action = "ClaimPath", index = path.Index })
 	end
 	if state.SeasonActive ~= false then
 		for _, t in type(state.Tiers) == "table" and state.Tiers or {} do
@@ -897,6 +853,170 @@ function Logic.oldPlaces(t, most)
 		end
 	end
 	return out
+end
+
+-- [29_challenges.luau]
+-- the kinds of work in the challenges. How one counts is told by the game's own text; the words are only for a text that is new after an update
+Logic.HUNT_WORDS = { { "gatekeepers? of", "Greet" }, { "another player", "Friend" }, { "with a friend", "Friend" }, { "price tag", "Tag" }, { "photo", "Photo" }, { "tow", "Tow" }, { "wash", "Wash" }, { "sell", "SellCars" }, { "upgrade", "Upgrade" }, { "repair", "Repair" }, { "drive", "Drive" }, { "%d+ km", "Drive" } }
+function Logic.huntTexts(config): any -- english text -> kind, out of AbuDhariConfigV1
+	local out = {}
+	local function walk(t, depth)
+		if type(t) ~= "table" or depth > 6 then
+			return
+		elseif type(t.Kind) == "string" and type(t.En) == "string" and t.Need ~= nil then
+			out[t.En] = t.Kind
+		end
+		for _, v in t do
+			walk(v, depth + 1)
+		end
+	end
+	if type(config) == "table" then
+		walk(config.Tasks, 1)
+		walk(config.Jobs, 1)
+		walk(config.Gate, 1)
+	end
+	return out
+end
+function Logic.huntKind(text, texts): string?
+	if type(text) ~= "string" then
+		return nil
+	elseif texts[text] then
+		return texts[text]
+	end
+	local s = string.lower(text)
+	for _, w in Logic.HUNT_WORDS do
+		if string.find(s, w[1]) then
+			return w[2]
+		end
+	end
+	return nil
+end
+Logic.MISSION_KINDS = { DriveKm = "Drive", RoadTrip = "Drive", TowJobs = "Tow", TowMarathon = "Tow", TowClean = "Tow", CarWash = "Wash", CityPhoto = "Photo", AlbumTour = "Photo" }
+-- kind -> the switch it hangs on. A kind that is not here is not done by this part
+Logic.CHALLENGE_KEYS = { Gate = "ChStory", Clue = "ChStory", Talk = "ChStory", Stamp = "ChStory", Job = "ChStory", Greet = "ChStory", Tag = "ChTags", Photo = "ChPhoto", Wash = "ChWash", Drive = "ChDrive", Tow = "ChTow" }
+Logic.CHALLENGE_ORDER = { "Gate", "Clue", "Talk", "Stamp", "Job", "Tag", "Photo", "Wash", "Tow", "Drive", "Greet" }
+Logic.CHALLENGE_WHY = { Friend = "needs a second player", Ride = "needs a second player", Trade = "needs a second player", Host = "needs a second player" }
+-- everything that is open. h = the state of the event (AbuDhariV1 "state"), missions = Logic.missionList, types = index -> Type of the mission
+-- -> { { id, kind, text, have, need, n = chapter or job, from } }
+function Logic.challenges(h, texts, missions, types): any
+	local out = {}
+	local function add(id, kind, text, have, need, from, n, step)
+		have, need = tonumber(have) or 0, math.max(tonumber(need) or 1, 1)
+		if have < need then
+			table.insert(out, { id = id, kind = kind or "Unknown", text = tostring(text or id), have = have, need = need, from = from, n = n, step = step })
+		end
+	end
+	local function rows(list): any
+		return type(list) == "table" and list or {}
+	end
+	if type(h) == "table" and h.Live ~= false then
+		local EVENT = "Abu Dhari event"
+		for i, c in rows(h.Chapters) do
+			if type(c) == "table" and c.Open == true and c.Prev ~= true and c.Passed ~= true and c.Step ~= "done" and (c.Done == nil or c.Done == false) then
+				local n = tonumber(c.N) or i
+				if c.Step == "job" and type(c.Job) == "table" then
+					add("chapter " .. n, Logic.huntKind(c.Job.En, texts) or "Clue", c.Job.En, c.Job.Have, c.Job.Need, EVENT, n)
+				else
+					local who = type(c.Npc) == "table" and c.Npc.En
+					add("chapter " .. n, c.Step == "talk" and "Talk" or "Clue", ("Chapter %d: %s"):format(n, c.Step == "talk" and "talk to " .. tostring(who or "somebody") or "find the clue"), 0, 1, EVENT, n)
+				end
+			end
+		end
+		local s = h.Stamp
+		if type(s) == "table" and s.Open == true and s.Ready == true and (s.Done == nil or s.Done == false) then
+			add("stamp", "Stamp", "Get the stamp", 0, 1, EVENT)
+		end
+		for i, t in rows(h.Tasks) do
+			if type(t) == "table" and t.Done ~= true then
+				add("task " .. i, Logic.huntKind(t.En, texts), t.En, t.Have, t.Need, EVENT)
+			end
+		end
+		local j = h.Jobs
+		if type(j) == "table" and j.Open == true and j.Done ~= true then
+			for i, r in rows(j.Rows) do
+				if type(r) == "table" and r.Step ~= "done" then
+					if r.Kind == "Errand" then
+						add("job " .. i, Logic.huntKind(r.En, texts), r.En, r.Have, r.Need, EVENT, i)
+					else
+						add("job " .. i, "Job", r.Kind == "Long" and "Long delivery" or "Short delivery", 0, 1, EVENT, i, r.Step)
+					end
+				end
+			end
+		end
+		local g = h.Gate
+		if type(g) == "table" and g.Open == true then
+			if g.New == true then
+				add("gate", "Gate", "Talk to your gatekeeper", 0, 1, EVENT)
+			end
+			for i, r in rows(g.Rows) do
+				if type(r) == "table" and r.Done ~= true then
+					add("gate " .. i, Logic.huntKind(r.En, texts), r.En, r.Have, r.Need, EVENT)
+				end
+			end
+		end
+		local left = type(h.Tags) == "table" and tonumber(h.Tags.Left) or 0
+		if left > 0 then
+			add("tags", "Tag", "Find old price tags", 0, left, EVENT)
+		end
+	end
+	for _, m in missions or {} do
+		if not m.claimed and not m.ready then
+			add("mission " .. m.index, Logic.MISSION_KINDS[types[m.index]] or "Other", m.text, m.have, m.need, "Daily missions")
+		end
+	end
+	return out
+end
+-- the kind to do now: the first of the order that is open, switched on and not resting. open = Logic.challenges, allowed(kind), resting(kind)
+function Logic.nextChallenge(open, allowed, resting): string?
+	local has = {}
+	for _, c in open do
+		has[c.kind] = true
+	end
+	for _, kind in Logic.CHALLENGE_ORDER do
+		if has[kind] and allowed(kind) and not resting(kind) then
+			return kind
+		end
+	end
+	return nil
+end
+function Logic.challengeMark(open, kind): string -- what has to change when work of this kind counted
+	local out = {}
+	for _, c in open do
+		if c.kind == kind then
+			table.insert(out, c.id .. "=" .. c.have .. "/" .. c.need .. c.text .. tostring(c.step or ""))
+		end
+	end
+	return table.concat(out, ";")
+end
+function Logic.challengeSum(open, kind): (number, number) -- what is reached together, and how many there are
+	local n, count = 0, 0
+	for _, c in open do
+		if c.kind == kind then
+			n, count = n + c.have, count + 1
+		end
+	end
+	return n, count
+end
+-- speed of the next step: speeds up slowly and brakes in time. left = studs to the goal
+function Logic.driveSpeed(now, top, left, dt): number
+	return math.max(math.min(now + 60 * dt, top, math.sqrt(2 * 60 * math.max(left, 0))), 4)
+end
+-- where the truck's chassis stands to load: x, z and the way it looks. GUESS, the check runs on the server: BackMin to BackMax are counted from
+-- the hinge of the bed (Bed.HingeZ), which lies behind the middle of the chassis. lookX, lookZ = the way the car looks, side = 1 or -1
+function Logic.towStand(x, z, lookX, lookZ, side, hinge, back): (number, number, number, number)
+	local lx, lz = lookX * side, lookZ * side
+	return x + lx * (hinge + back), z + lz * (hinge + back), lx, lz
+end
+function Logic.said(t): string? -- what the server wrote into an answer
+	if type(t) ~= "table" then
+		return type(t) == "string" and t or nil
+	end
+	for _, key in { "En", "Error", "error", "Notice", "message", "code", "Code" } do
+		if type(t[key]) == "string" and t[key] ~= "" then
+			return t[key]
+		end
+	end
+	return nil
 end
 
 -- [80_brain.luau]
@@ -2669,6 +2789,13 @@ local MIGRATE: { [number]: (any) -> () } = {
 			t[key] = nil
 		end
 	end,
+	[3] = function(t) -- 1.9.0: the game's five rarities, "Uncommon" is new behind "Common"
+		for old, new in { AlertRank = "AlertTier", MarketRank = "MarketTier" } do
+			local v = tonumber(t[old])
+			t[new] = v and (v > 1 and v + 1 or v) or nil
+			t[old] = nil
+		end
+	end,
 }
 Logic.migrate(saved, SETTINGS_VERSION, MIGRATE)
 local CFG: { [string]: any } = {}
@@ -3407,7 +3534,7 @@ function Ctx.toggle(key, label)
 	table.insert(Ctx.toggles, { key = key, label = label })
 end
 -- One thing the player can change or press. Sections only describe it, the panel draws it. Fields: tab (id from Logic.TABS), section,
--- kind (toggle choice multi slider text button key info), key, default, title, hint, values, min, max, step, unit, fn, changed, needs, confirm, order,
+-- kind (toggle choice multi slider text button key info), key, default, title, hint, values, min, max, step, unit, fn, changed, needs, confirm (true, or a function that says whether to ask), order,
 -- front (its card is the first of the page)
 Ctx.options = {}
 Ctx.sectionTab = {} :: any -- section of the tab Farming -> the tab it is shown on instead, set by 05_game
@@ -3740,7 +3867,7 @@ do
 	-- 1. the game's own modules: prices and formulas stay right after an update
 	local Global = Ctx.need(ReplicatedStorage, "Global")
 	Ctx.Game.Settings = require(Ctx.need(Global, "Settings"))
-	for key, name in { Resale = "ResaleEconomyV33", Buggy = "BuggyEventConfigV1", Tow = "TowJobConfigV40", Playtime = "PlaytimeConfigV65" } do
+	for key, name in { Resale = "ResaleEconomyV33", Buggy = "BuggyEventConfigV1", Tow = "TowJobConfigV40", Playtime = "PlaytimeConfigV65", Index = "CarIndexConfigV66", Hunt = "AbuDhariConfigV1", Season = "SeasonMissionConfigV40" } do
 		local inst = Global:FindFirstChild(name)
 		local ok, m = pcall(function()
 			return require(inst :: any)
@@ -3807,7 +3934,28 @@ do
 	local function price(x)
 		return type(x) == "number" and x == x and x >= 1 and x < 1e12 and x % 1 == 0
 	end
-	local MISSION = { ClaimDaily = true, ClaimMaster = true, ClaimAllTiers = true }
+	-- the workshop's own price cards. What costs Robux, is off sale or has no price is left out, so it can never be asked for
+	function api.cashCards(section): any
+		local out, root = {}, ReplicatedStorage:FindFirstChild("Assets_Client")
+		root = root and root:FindFirstChild("Uis")
+		root = root and root:FindFirstChild("GarageUi")
+		for _, f in root and root:GetChildren() or {} do
+			if f:IsA("Folder") and f.Name == section then -- a button has the same name
+				for _, c in f:GetChildren() do
+					if c:IsA("GuiButton") and c:GetAttribute("IsForRobux") ~= true and (tonumber(c:GetAttribute("PriceInRobux")) or 0) <= 0 and c:GetAttribute("IsOffsale") ~= true then
+						local level, cash = tonumber(c:GetAttribute("Level")), tonumber(c:GetAttribute("Price")) or 0
+						if section == "Wrap" and cash > 0 then
+							table.insert(out, { name = c.Name, price = cash })
+						elseif section ~= "Wrap" and level and level >= 1 and level <= (Logic.CASH_LEVELS[section] or 0) then
+							table.insert(out, { level = level })
+						end
+					end
+				end
+			end
+		end
+		return out
+	end
+	local MISSION = { ClaimDaily = true, ClaimMaster = true, ClaimAllTiers = true, ClaimPath = true }
 	api.STOPS = { PlayerPlot = true } -- where the phone goes, filled below
 	local CALLS: any = { -- name -> remote, first argument
 		["Buy.Auth"] = { "PromptSale", "Auth", gap = 3, check = function(slot)
@@ -3823,11 +3971,31 @@ do
 			local folder = LocalPlayer:FindFirstChild("Cars")
 			return not (type(serial) == "string" and folder and folder:FindFirstChild(serial)) and "not your car" or nil
 		end },
-		["Sell.List"] = { "PromptSell", "ListVehicle", ask = true, gap = 2, timeout = 8, check = function(car, amount, everywhere)
+		["Sell.List"] = { "PromptSell", "ListVehicle", ask = true, gap = function() -- learned from "Please wait a bit."
+			return tonumber(Ctx.CFG.ListGap) or 2
+		end, timeout = 8, check = function(car, amount, everywhere)
 			return (not isSlot(car) or not price(amount) or everywhere ~= false) and "no car or price" or nil
 		end },
 		["Sell.Unlist"] = { "PromptSell", "CancelListing", ask = true, gap = 2, timeout = 8, check = function(car)
 			return not isSlot(car) and "no car" or nil
+		end },
+		["Workshop.Install"] = { "RequestUpgrade", "Install", ask = true, gap = function()
+			return tonumber(Ctx.CFG.ShopGap) or 0
+		end, timeout = 8, check = function(t) -- the payload of the game's own window [12735:3458]
+			local mine = LocalPlayer:FindFirstChild("Cars")
+			if type(t) ~= "table" or type(t.carSerial) ~= "string" or not mine or not mine:FindFirstChild(t.carSerial) then
+				return "not your car"
+			end
+			for _, c in api.cashCards(t.section) do
+				if t.section == "Wrap" and c.name == t.upgradeName or t.section ~= "Wrap" and c.level == t.level then
+					return nil
+				end
+			end
+			return "not for cash"
+		end },
+		["Workshop.Fix"] = { "RequestFix", ask = true, gap = 0.5, timeout = 8 },
+		["Workshop.Leave"] = { "PromptGarage", gap = 0.5, check = function(...)
+			return select("#", ...) > 0 and "leaving has no arguments" or nil
 		end },
 		["Pc.Shutdown"] = { "PcStartup", "Shutdown", gap = 2 },
 		["Phone.Travel"] = { "RequestTeleport", gap = 2, check = function(name) -- the destinations of the phone, 100 of the game's cash each
@@ -3857,7 +4025,23 @@ do
 		["Tow.Accept"] = { "TowJobs_ActionV40", "Accept", ask = true, gap = 2, check = function(id)
 			return id == nil and "no job" or nil
 		end },
+		["City.Photo"] = { "TowJobs_ActionV40", "Photo", ask = true, gap = 2, timeout = 8, check = function(id)
+			return type(id) ~= "string" and "no place" or nil
+		end },
+		["Hunt.State"] = { "AbuDhariV1", "state", ask = true, gap = 0.6, timeout = 10 }, -- the event "Where's Abu Dhari's Sera?" [12523:1165]
+		["Hunt.Hint"] = { "AbuDhariV1", "hint", ask = true, gap = 0.6, timeout = 10, check = function(n)
+			return n ~= nil and (type(n) ~= "number" or n < 1 or n > 5) and "no chapter" or nil
+		end },
+		["Hunt.Job"] = { "AbuDhariV1", "job", ask = true, gap = 0.6, timeout = 10, check = function(n)
+			return (type(n) ~= "number" or n < 1 or n > 3) and "no job" or nil
+		end },
+		["Hunt.Gate"] = { "AbuDhariV1", "gate", ask = true, gap = 0.6, timeout = 10 },
 	}
+	for _, action in { "Load", "Unload", "Claim", "Cancel" } do -- [74563:1771] Request(action, Active.Id). "Reroll" and the rest are left out
+		CALLS["Tow." .. action] = { "TowJobs_ActionV40", action, ask = true, gap = 1, timeout = 10, check = function(id)
+			return id == nil and "no job" or nil
+		end }
+	end
 	local Remotes = Ctx.need(ReplicatedStorage, "Remotes")
 	local found: any, absent = {}, {}
 	local deadline = os.clock() + 10
@@ -4076,9 +4260,9 @@ do
 		money = { { name = "Cash", path = { "stats", "money" } } },
 		marks = { { name = "Level", path = { "stats", "level" }, step = 5 } },
 		requests = {
-			["Buy.Auth"] = "down stats/money", ["Buy.Cancel"] = "-", ["Buy.Bargain"] = "-", ["Car.Return"] = "-", ["Sell.List"] = "-", ["Sell.Unlist"] = "-", ["Pc.Shutdown"] = "-", ["Phone.Travel"] = "-",
+			["Buy.Auth"] = "down stats/money", ["Buy.Cancel"] = "-", ["Buy.Bargain"] = "-", ["Car.Return"] = "-", ["Sell.List"] = "-", ["Sell.Unlist"] = "-", ["Pc.Shutdown"] = "-", ["Workshop.Install"] = "-", ["Workshop.Fix"] = "-", ["Workshop.Leave"] = "-", ["Phone.Travel"] = "-",
 			["Missions.Get"] = "-", ["Missions.Claim"] = "change stats/money | change stats/xp", ["Daily.State"] = "-", ["Daily.Claim"] = "-", ["Playtime.State"] = "-", ["Playtime.Claim"] = "-",
-			["Mystery.State"] = "-", ["Mystery.Buy"] = "down stats/money", ["Mystery.Build"] = "-", ["Auction.State"] = "-", ["Auction.Bid"] = "-", ["Seized.List"] = "-", ["Tow.State"] = "-", ["Tow.Accept"] = "-",
+			["Mystery.State"] = "-", ["Mystery.Buy"] = "down stats/money", ["Mystery.Build"] = "-", ["Auction.State"] = "-", ["Auction.Bid"] = "-", ["Seized.List"] = "-", ["Tow.State"] = "-", ["Tow.Accept"] = "-", ["Tow.Load"] = "-", ["Tow.Unload"] = "-", ["Tow.Claim"] = "-", ["Tow.Cancel"] = "-", ["City.Photo"] = "-", ["Hunt.State"] = "-", ["Hunt.Hint"] = "-", ["Hunt.Job"] = "-", ["Hunt.Gate"] = "-",
 		},
 		record = { { "stats", "money" }, { "stats", "level" }, { "stats", "xp" }, { "land", "max" } },
 		quiet = 86400, -- cash of a car dealer stands still for hours when nobody sells
@@ -4515,8 +4699,12 @@ do
 	end
 	function api.carName(key, car): (string, string?)
 		local shown = tostring(car and car.engName or key)
-		local real = Logic.realName and Logic.realName(key, shown) or nil
+		local real = Logic.realName and Logic.realName(key) or nil
 		return CFG.RealNames and real or shown, real
+	end
+	local tiers = Logic.tiersOf(Ctx.Game.Index)
+	if Ctx.Game.Index and not tiers then
+		Ctx.log("the rarity steps of the game changed: using those of build 4554")
 	end
 	local function read(slot): any
 		local key, price = slot:GetAttribute("CarName"), tonumber(slot:GetAttribute("Price"))
@@ -4539,7 +4727,7 @@ do
 		r.mileage = tonumber(slot:GetAttribute("Mileage")) or 0
 		r.house = slot:GetAttribute("HouseCarV42") == true
 		r.busy = user ~= "" and user ~= LocalPlayer.Name and user ~= tostring(LocalPlayer.UserId) or slot:GetAttribute("IsLoaded") == false
-		r.rank = Logic.carRank(car, slot:GetAttribute("IsForceSpawnLimited") == true)
+		r.rank = Logic.carRank(car, slot:GetAttribute("IsForceSpawnLimited") == true, tiers)
 		r.weight = tonumber(car.Rarity) or 0
 		r.id = key .. "/" .. tostring(slot:GetAttribute("Serial") or "") .. "/" .. price
 		return r
@@ -4554,9 +4742,13 @@ do
 
 	-- alerts
 	local T = "Market"
+	local FROM = {}
+	for i, name in Logic.RANKS do
+		FROM[i] = { i, name }
+	end
 	Ctx.option({ tab = T, section = "Alerts", kind = "toggle", key = "AlertRare", default = true, title = "Rare cars", tells = true, hint = "A message when one comes up for sale", order = 1 })
-	Ctx.option({ tab = T, section = "Alerts", kind = "choice", key = "AlertRank", default = 2, title = "From", needs = "AlertRare", order = 2,
-		values = { { 2, "Rare" }, { 3, "Epic" }, { 4, "Legendary" }, { 5, "Limited" } } })
+	Ctx.option({ tab = T, section = "Alerts", kind = "choice", key = "AlertTier", default = 3, title = "From", needs = "AlertRare", order = 2,
+		values = table.move(FROM, 2, #FROM, 1, {}) })
 	Ctx.option({ tab = T, section = "Alerts", kind = "toggle", key = "AlertDeal", default = true, title = "Good deals", tells = true, hint = "When the likely profit is high", order = 3 })
 	Ctx.option({ tab = T, section = "Alerts", kind = "slider", key = "AlertShare", default = 25, min = 5, max = 80, step = 1, unit = "%", title = "Profit from", needs = "AlertDeal", order = 4 })
 	Ctx.option({ tab = T, section = "Alerts", kind = "text", key = "AlertWords", default = "", title = "Cars I look for", placeholder = "supra, m3, patrol", hint = "Names with commas between them", order = 5 })
@@ -4564,8 +4756,8 @@ do
 	Ctx.option({ tab = T, section = "List", kind = "choice", key = "MarketSort", default = "Best profit", title = "Sort by", order = 1,
 		values = { { "Best profit", "Most profit" }, { "Cheapest", "Price: low to high" }, { "Most expensive", "Price: high to low" }, { "Best margin", "Cheap for its value" }, { "Lowest mileage", "Lowest mileage" }, { "Rarest", "Rarest" }, { "Newest here", "Newest here" } } })
 	Ctx.option({ tab = T, section = "List", kind = "choice", key = "MarketSource", default = "All", title = "Where", values = { "All", "Dealership", "Houses" }, order = 2 })
-	Ctx.option({ tab = T, section = "List", kind = "choice", key = "MarketRank", default = 1, title = "Rarity from", order = 3,
-		values = { { 1, "Common" }, { 2, "Rare" }, { 3, "Epic" }, { 4, "Legendary" }, { 5, "Limited" } } })
+	Ctx.option({ tab = T, section = "List", kind = "choice", key = "MarketTier", default = 1, title = "Rarity from", order = 3,
+		values = FROM })
 	Ctx.option({ tab = T, section = "List", kind = "choice", key = "MarketMax", default = 0, title = "Price up to", values = Logic.cashSteps("Any price", 1e4), order = 4 })
 	Ctx.option({ tab = T, section = "List", kind = "text", key = "MarketWords", default = "", title = "Search", placeholder = "Name of a car", order = 5 })
 	Ctx.option({ tab = T, section = "List", kind = "toggle", key = "MarketBroken", default = true, title = "Show broken cars", order = 6 })
@@ -4581,7 +4773,7 @@ do
 		local why = nil
 		if Logic.wanted(r.title .. " " .. r.key .. " " .. (r.real or ""), CFG.AlertWords, false) then
 			why = "you look for it"
-		elseif CFG.AlertRare and r.rank >= CFG.AlertRank then
+		elseif CFG.AlertRare and r.rank >= CFG.AlertTier then
 			why = Logic.RANKS[r.rank]
 		elseif CFG.AlertDeal and r.share * 100 >= CFG.AlertShare then
 			why = ("about %s profit"):format(Logic.cash(r.profit))
@@ -4839,7 +5031,7 @@ do
 	-- the page
 	local function shown(): any
 		return Logic.marketList(market.list, { sort = CFG.MarketSort, source = CFG.MarketSource, broken = CFG.MarketBroken, busy = CFG.MarketBusy,
-			maxPrice = CFG.MarketMax, minRank = CFG.MarketRank, words = CFG.MarketWords })
+			maxPrice = CFG.MarketMax, minRank = CFG.MarketTier, words = CFG.MarketWords })
 	end
 	local function best(sort): any
 		return Logic.marketList(market.list, { sort = sort, broken = true })[1]
@@ -4868,7 +5060,7 @@ do
 		return said(r, r and Logic.commas(r.mileage) .. " km")
 	end })
 	Ctx.option({ tab = T, section = S, kind = "info", title = "New cars", order = 6, fn = restockText })
-	local TONES = { "faint", "accent", "warn", "bad", "good" }
+	local TONES = { "faint", "faint", "accent", "warn", "bad", "good" }
 	function api.marketRow(r): any
 		local bits = { Logic.RANKS[r.rank], Logic.commas(r.mileage) .. " km", r.house and "House" or "Dealership" }
 		if r.broken then
@@ -4921,7 +5113,7 @@ do
 	Ctx.option({ tab = V, section = E, kind = "toggle", key = "CarEspList", default = false, title = "Only my filter", hint = "The cars your Market list shows", needs = "CarEsp", order = 4 })
 	Ctx.option({ tab = V, section = E, kind = "slider", key = "CarEspSize", default = 15, min = 10, max = 28, step = 1, title = "Text size", needs = "CarEsp", order = 5 })
 	tagOn = CFG.CarEsp == true
-	local COLORS = { Color3.fromRGB(211, 191, 159), Color3.fromRGB(110, 200, 255), Color3.fromRGB(214, 120, 240), Color3.fromRGB(255, 176, 60), Color3.fromRGB(255, 226, 120) }
+	local COLORS = { Color3.fromRGB(211, 191, 159), Color3.fromRGB(140, 215, 150), Color3.fromRGB(110, 200, 255), Color3.fromRGB(214, 120, 240), Color3.fromRGB(255, 176, 60), Color3.fromRGB(255, 226, 120) }
 	local BUSY = Color3.fromRGB(255, 110, 100)
 	local gui: any, tags = nil, {} :: any
 	local function clear()
@@ -5044,6 +5236,423 @@ do
 end
 end)
 
+-- ==================== 22_workshop.luau ====================
+Ctx.part("22_workshop", function()
+do
+	-- the workshop on the player's own plot: repairs a bought car and buys what costs cash, because the game adds that money to the car's value
+	local api = Ctx :: any
+	local MONEY = Ctx.MONEY.path
+	local Settings = Ctx.Game.Settings
+	local shop: any = { cars = 0, spent = 0, raised = 0, seconds = 0, done = {}, rest = 0, fails = 0, last = "nothing yet", tries = {}, sold = { up = { 0, 0 }, plain = { 0, 0 } } }
+	api.shop = shop
+	Ctx.setting("ShopPaid", {}) -- serial -> cash that really went into a car. The game's own count is twice the price on some cars of the dump
+	Ctx.setting("ShopShare", 0.95) -- offers of customers for upgraded cars against the asking price
+	Ctx.setting("ShopSeen", 0) -- such offers so far
+	Ctx.setting("ShopGap", 0) -- seconds between two upgrades, longer when the server wants it
+
+	function shop.options(tab, section)
+		Ctx.option({ tab = tab, section = section, kind = "toggle", key = "AutoUpgrade", default = true, title = "Upgrade before selling", hint = "Uses the workshop on your plot. Only cars the script bought", order = 1, changed = function()
+			CFG.ShopShare, CFG.ShopSeen = 0.95, 0 -- a new chance
+			shop.rest, shop.fails = 0, 0
+		end })
+		for i, o in { { "UpFix", "Repair" }, { "UpEngine", "Engine to level 2" }, { "UpTurbo", "Turbo to level 3" }, { "UpNitro", "Nitro to level 3" }, { "UpWraps", "All wraps for cash" } } do
+			Ctx.option({ tab = tab, section = section, kind = "toggle", key = o[1], default = true, title = o[2], needs = "AutoUpgrade", order = 1 + i })
+		end
+		Ctx.option({ tab = tab, section = section, kind = "choice", key = "WrapLeast", default = 0, title = "Wraps from", hint = "Cheap wraps add little and take as long", needs = "AutoUpgrade", order = 7,
+			values = { { 0, "Every price" }, { 10000, "$10K" }, { 25000, "$25K" }, { 50000, "$50K" }, { 100000, "$100K" } } })
+		Ctx.option({ tab = tab, section = section, kind = "choice", key = "UpMost", default = 0, title = "Most money per car", needs = "AutoUpgrade", order = 8, values = Logic.cashSteps("No limit", 1e5) })
+		Ctx.option({ tab = tab, section = section, kind = "info", title = "Workshop", order = 9, fn = shop.state })
+	end
+
+	-- where it is: a model of the plot with the attribute DLWorkshopStation; BayCenter and BayHalf say where the car has to stand
+	local function station(): (any, any)
+		local plot = api.myPlot()
+		local objects = plot and plot:FindFirstChild("Objects")
+		for _, m in objects and objects:GetChildren() or {} do
+			if m:IsA("Model") and m:GetAttribute("DLWorkshopStation") == true then
+				local p = m:FindFirstChild("WorkshopPrompt", true) or m:FindFirstChildWhichIsA("ProximityPrompt", true)
+				if p then
+					return m, p
+				end
+			end
+		end
+		return nil, nil
+	end
+	local function bay(): (any, any, number) -- middle of the bay on its floor, half size, the floor's height
+		local m = station()
+		if not m then
+			return nil, nil, 0
+		end
+		local center, half = m:GetAttribute("BayCenter"), m:GetAttribute("BayHalf")
+		if typeof(center) ~= "Vector3" or typeof(half) ~= "Vector3" then
+			return nil, nil, 0
+		end
+		local body = m.PrimaryPart
+		local from = body and body.CFrame or m:GetPivot()
+		local floor = body and body.Position.Y - body.Size.Y / 2 + 0.15 or (from * center).Y - half.Y
+		local at = from * CFrame.new(center)
+		return at + Vector3.new(0, floor - at.Position.Y, 0), half, floor
+	end
+	function shop.taken(at, wide, long): boolean -- would a car there stand in the workshop?
+		local mid, half = bay()
+		if not mid then
+			return false
+		end
+		local rel = mid:ToObjectSpace(at)
+		return Logic.touchesBay(rel.Position.X, rel.Position.Z, rel.LookVector.X, rel.LookVector.Z, wide, long, half.X, half.Z)
+	end
+	function shop.holds(m): boolean -- this car stands in the workshop
+		local mid, half = bay()
+		if not mid then
+			return false
+		end
+		local p = mid:PointToObjectSpace(m:GetPivot().Position)
+		return math.abs(p.X) <= half.X and math.abs(p.Z) <= half.Z
+	end
+	-- CFrame for a car whose pivot stands `high` above its floor. The middle of its body goes to the middle of the bay: the lines leave
+	-- only a stud or two before and behind a long car, and the pivot of some cars is more than a stud off. back = facing the other way
+	function shop.place(m, high, back): any
+		local mid, half = bay()
+		if not mid then
+			return nil
+		end
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { Workspace:FindFirstChild("PlayersCars"), LocalPlayer.Character }
+		params.RespectCanCollide = true
+		local hit = Workspace:Raycast(mid.Position + Vector3.new(0, 3, 0), Vector3.new(0, -5, 0), params) -- the real surface
+		local up = hit and math.clamp(hit.Position.Y - mid.Position.Y, -1, 1.5) or 0
+		local turn = (half.X > half.Z and math.pi / 2 or 0) + (back and math.pi or 0)
+		return mid * CFrame.new(0, up + high + 0.2, 0) * CFrame.Angles(0, turn, 0) * CFrame.new(-(tonumber(m:GetAttribute("DLHullX")) or 0), 0, -(tonumber(m:GetAttribute("DLHullZ")) or 0))
+	end
+	-- where the car stands in the bay, for the report
+	local function whereabouts(m): string
+		local mid = bay()
+		if not mid then
+			return "no bay"
+		end
+		local rel = mid:ToObjectSpace(m:GetPivot())
+		local body = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true)
+		return ("%.1f / %.1f studs off the middle, %.1f high, speed %.2f, tilt %d"):format(rel.Position.X, rel.Position.Z, rel.Position.Y, body and body.AssemblyLinearVelocity.Magnitude or 0,
+			math.floor(math.deg(math.acos(math.clamp(rel.UpVector.Y, -1, 1)))))
+	end
+
+	local function cards(): any
+		local t: any = { Wrap = api.cashCards("Wrap") }
+		for section in Logic.CASH_LEVELS do
+			t[section] = api.cashCards(section)
+		end
+		return t
+	end
+	local function wishes(): any
+		return { EngineLvl = CFG.UpEngine, AccelerationLvl = CFG.UpTurbo, NitroLvl = CFG.UpNitro, Wrap = CFG.UpWraps, least = CFG.WrapLeast }
+	end
+	local function broken(folder): boolean -- the game offers a repair only for these
+		return folder:FindFirstChild("BrokenParts") ~= nil
+	end
+	local function plan(folder): any
+		local car = Settings.Cars[folder:GetAttribute("CarName")]
+		local top = car and tonumber(car.MaxPrice) or 0
+		if top <= 0 then
+			return {}
+		end
+		local up = folder:FindFirstChild("Upgrades")
+		local owned = up and up:FindFirstChild("OwnedUpgrades")
+		local out = Logic.shopPlan(top, up and up:GetAttributes() or {}, Settings.UpgradeLevelCosts, cards(), function(name)
+			return owned ~= nil and owned:HasTag(name)
+		end, wishes())
+		if CFG.UpFix and broken(folder) then
+			table.insert(out, 1, { section = "Fix", price = math.floor(top / 16) })
+		end
+		return out
+	end
+	local function factor(): number
+		return Logic.shopFactor(api.percent(), CFG.SellAt, CFG.ShopShare)
+	end
+	local function off(): string? -- why nothing is upgraded now
+		if not CFG.AutoUpgrade then
+			return "off"
+		elseif not api.can("Workshop.Install") then
+			return "the game changed, no upgrades"
+		elseif not station() then
+			return "no workshop found on your plot"
+		elseif not bay() then
+			return "this workshop does not say where the car goes"
+		elseif factor() <= 0 then
+			return CFG.ShopSeen >= 5 and "customers do not pay for upgrades: stopped. Switch it off and on to try again" or "your asking price is too low for upgrades"
+		elseif os.clock() < shop.rest then
+			return ("next try in %d s: %s"):format(math.ceil(shop.rest - os.clock()), shop.last)
+		end
+		return nil
+	end
+	-- The first three cars are a test: nobody has measured yet what customers pay for upgrades. The others are sold as they are until offers came
+	local function testing(): boolean
+		if CFG.ShopSeen >= 3 then
+			return false
+		end
+		local n = 0
+		for _, c in api.cars() do
+			n += CFG.ShopPaid[c.Name] and 1 or 0
+		end
+		return n >= 3
+	end
+	function shop.state(): string
+		return off() or testing() and "testing: waiting for offers for the first 3 cars" or shop.last
+	end
+	local function limit(folder): number
+		local spent = folder and CFG.ShopPaid[folder.Name] or 0
+		return CFG.UpMost > 0 and math.max(0, CFG.UpMost - spent) or math.huge
+	end
+	function shop.wants(folder): boolean
+		if off() or shop.done[folder.Name] or not CFG.BoughtSerials[folder.Name] or not CFG.ShopPaid[folder.Name] and testing() then
+			return false
+		end
+		local most = limit(folder)
+		for _, s in plan(folder) do
+			if s.price <= most and Logic.maySpend(s.price, Ctx.num(MONEY), 0, 0, CFG.KeepCash) then
+				return true
+			end
+		end
+		return false
+	end
+	-- expected profit of the upgrades of a car on the market, counted once customers have shown what they pay
+	function shop.gain(car, price): number
+		if CFG.ShopSeen < 3 or off() then
+			return 0
+		end
+		local sum = 0
+		for _, s in Logic.shopPlan(tonumber(car.MaxPrice) or 0, {}, Settings.UpgradeLevelCosts, cards(), function()
+			return false
+		end, wishes()) do
+			sum += s.price
+		end
+		return math.floor(math.clamp(Ctx.num(MONEY) - CFG.KeepCash - price, 0, math.min(sum, limit(nil))) * factor())
+	end
+	function shop.offered(serial, offer, asking) -- the first offer of a customer
+		if CFG.ShopPaid[serial] and asking > 0 then
+			CFG.ShopShare = CFG.ShopShare * 0.8 + math.clamp(offer / asking, 0, 1.2) * 0.2
+			CFG.ShopSeen += 1
+			Ctx.saveSettings()
+		end
+	end
+	function shop.wasSold(serial, profit)
+		local t = CFG.ShopPaid[serial] and shop.sold.up or shop.sold.plain
+		t[1], t[2] = t[1] + 1, t[2] + profit
+	end
+
+	-- the session: the server opens it with PromptGarage({ CarName = serial, ... }) and ends it with CancelGarageRe
+	local session, said = nil :: string?, nil :: string?
+	api.heard("PromptGarage", function(t)
+		if type(t) == "table" and type(t.CarName) == "string" then
+			session = t.CarName
+		end
+	end)
+	api.heard("CancelGarageRe", function()
+		session = nil
+	end)
+	for _, name in { "ShowroomWorkshopNotice", "DisplayNotification_Garage" } do
+		api.heard(name, function(text)
+			if type(text) == "string" then -- the game sends this one in Arabic only
+				said = string.find(text, "\u{0648}\u{0642}\u{0641} \u{0627}\u{0644}\u{0633}\u{064A}\u{0627}\u{0631}\u{0629}", 1, true) and "Park the car inside the lit lines and stop completely" or text
+			end
+		end)
+	end
+	local function screen(): boolean
+		local pg = LocalPlayer:FindFirstChild("PlayerGui")
+		local ui = pg and pg:FindFirstChild("GarageScreen")
+		return ui ~= nil and ui.Enabled == true
+	end
+	local function leave() -- the game's own Exit sends this call; the server's answer closes the window and gives the controls back
+		for _ = 1, 3 do
+			if session == nil and not screen() then
+				return
+			end
+			api.fireNow("Workshop.Leave")
+			Ctx.waitFor(function()
+				return session == nil and not screen()
+			end, 2)
+		end
+		if screen() then
+			Ctx.log("the workshop window did not close: press its Exit button")
+		end
+	end
+	shop.leave = leave
+	local function send(name, ...): (any, any)
+		local a, b
+		for _ = 1, 40 do
+			a, b = Ctx.ask(name, ...)
+			if b ~= "early" then
+				break
+			end
+			task.wait(0.05)
+		end
+		return a, b
+	end
+	local function has(folder, s): boolean
+		if s.section == "Fix" then
+			return not broken(folder)
+		end
+		local up = folder:FindFirstChild("Upgrades")
+		if s.level then
+			return up ~= nil and (tonumber(up:GetAttribute(s.section)) or 0) >= s.level
+		end
+		local owned = up and up:FindFirstChild("OwnedUpgrades")
+		return owned ~= nil and owned:HasTag(s.name)
+	end
+	local function buy(folder, s): boolean
+		local function once(): any
+			if s.section == "Fix" then
+				return (send("Workshop.Fix"))
+			elseif s.level then
+				return (send("Workshop.Install", { section = s.section, level = s.level, carSerial = folder.Name }))
+			end
+			return (send("Workshop.Install", { section = "Wrap", upgradeName = s.name, requestedColors = { Finish = "Stock" }, carSerial = folder.Name }))
+		end
+		if once() == true or has(folder, s) then
+			return true
+		end
+		task.wait(0.8) -- too fast for the server, or a real no. An answer that got lost shows in the car's own data by now
+		if has(folder, s) then
+			return true
+		elseif not session or not Farm.running then
+			return false
+		elseif once() == true or has(folder, s) then
+			CFG.ShopGap = math.min(CFG.ShopGap + 0.2, 1.5)
+			return true
+		end
+		return false
+	end
+	-- The server opens the workshop only for a car that has come to a full stop inside the lines (live 28.12.), and a car that was just
+	-- put there still rocks on its springs. true = it has not moved for `calm` seconds
+	local function stands(m, calm, going): boolean
+		local began = os.clock()
+		local ends, since, was = began + 6, began, m:GetPivot().Position
+		while os.clock() < ends and going() do
+			task.wait(0.1)
+			local body = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true)
+			local at = m:GetPivot().Position
+			if (at - was).Magnitude > 0.03 or body and body.AssemblyLinearVelocity.Magnitude > 0.2 then
+				since = os.clock()
+				if since - began > 1.5 then -- it does not come to rest by itself
+					for _, p in m:GetDescendants() do
+						if p:IsA("BasePart") then
+							p.AssemblyLinearVelocity, p.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+						end
+					end
+				end
+			elseif os.clock() - since >= calm then
+				return true
+			end
+			was = at
+		end
+		return false
+	end
+	shop.stands = stands
+	-- the car stands in the bay with the player in its seat. again() = puts it there once more, outside() = gets out and stands beside the
+	-- console, last = no other round follows. -> true when it got something, nil when the workshop did not open
+	function shop.work(folder, m, prompt, again, outside, going, last): boolean?
+		local began, cash, before = os.clock(), Ctx.num(MONEY), api.ceiling(folder) or 0
+		local title = (api.carName(folder:GetAttribute("CarName"), Settings.Cars[folder:GetAttribute("CarName")]))
+		session, said = nil, nil
+		local function failed(text): boolean
+			leave()
+			if going() then
+				shop.fails += 1
+				if shop.fails > 1 then -- one bad try must not send the next cars off without upgrades
+					shop.rest = os.clock() + math.min(30 * 2 ^ (shop.fails - 2), 600)
+				end
+				shop.last = text .. (said and (", the game says: " .. said) or "")
+				Ctx.log("workshop: " .. shop.last)
+			end
+			return false
+		end
+		for try = 1, 4 do -- twice from the seat, twice from beside the console
+			if not going() or try == 2 and not again() or try == 3 and not outside() then
+				break
+			end
+			Farm.phase = "waiting until " .. title .. " stands still in the workshop"
+			local still = stands(m, try == 1 and 0.5 or 1, going)
+			said = nil
+			api.usePrompt(prompt, try == 4)
+			Ctx.waitFor(function() -- a message instead of the window is a no
+				return session ~= nil or said ~= nil or not going()
+			end, 4)
+			if session or Ctx.waitFor(function()
+				return session ~= nil
+			end, 0.5) then
+				shop.tries[try] = (shop.tries[try] or 0) + 1
+				break
+			elseif going() then
+				Ctx.log(("workshop: try %d for %s did not open it: %s, %s; %s"):format(try, title, still and "standing still" or "still moving", whereabouts(m), said or "no answer"))
+			end
+		end
+		if not session then
+			if last then
+				failed("it did not open")
+			end
+			return nil
+		elseif session ~= folder.Name then
+			return failed("it opened for another car")
+		end
+		local count, price, noes, most, short = 0, 0, 0, limit(folder), false
+		for _, s in plan(folder) do
+			if not going() or not session or noes >= 3 then
+				break
+			elseif s.price > most - price or not Logic.maySpend(s.price, Ctx.num(MONEY), 0, 0, CFG.KeepCash) then
+				short = true
+			else
+				Farm.phase = ("upgrading %s: %s"):format(title, s.section == "Fix" and "repair" or s.section == "Wrap" and "wrap " .. s.name or ({ EngineLvl = "engine ", AccelerationLvl = "turbo ", NitroLvl = "nitro " })[s.section] .. s.level)
+				if buy(folder, s) then
+					count, price, noes = count + 1, price + s.price, 0
+				else
+					noes += 1
+					Ctx.log(("workshop: no %s %s for %s%s"):format(s.section, tostring(s.name or s.level or ""), title, said and ": " .. said or ""))
+				end
+			end
+		end
+		if count > 0 then
+			Ctx.waitFor(function() -- the last payments arrive
+				return cash - Ctx.num(MONEY) >= price * 0.99
+			end, 1)
+			local paid = cash - Ctx.num(MONEY)
+			paid = paid > 0 and paid or price
+			local all = {}
+			for _, c in api.cars() do -- sold cars are forgotten here
+				all[c.Name] = CFG.ShopPaid[c.Name]
+			end
+			all[folder.Name] = (all[folder.Name] or 0) + paid
+			CFG.ShopPaid = all
+			Ctx.saveSettings()
+			local more = (api.ceiling(folder) or 0) - before
+			local took = os.clock() - began
+			shop.cars, shop.spent, shop.raised, shop.seconds, shop.fails = shop.cars + 1, shop.spent + paid, shop.raised + more, shop.seconds + took, 0
+			shop.last = ("%s: %d upgrades for %s, listing price %s higher"):format(title, count, Logic.cash(paid), Logic.cash(more))
+			Ctx.log(shop.last .. (" (%d s, by the price list %s)"):format(took, Logic.cash(price)))
+		end
+		if noes >= 3 and count == 0 then
+			return failed("the server refused the upgrades")
+		elseif count == 0 and not session then
+			return failed("the server closed it")
+		end
+		if going() and session then
+			shop.done[folder.Name] = not short or nil
+		end
+		leave()
+		return count > 0
+	end
+	function shop.prompt(): any
+		return (select(2, station()))
+	end
+	Ctx.row("Upgrades", function()
+		local function each(t): string
+			return t[1] > 0 and ("%d sold with %s each"):format(t[1], Logic.cash(t[2] / t[1])) or "none sold"
+		end
+		return ("%s; %d cars, %.1f s each, %s spent, listing prices %s higher; upgraded: %s, not upgraded: %s; customers offer %d%% (%d offers); opened at try 1: %d, 2: %d, 3: %d, 4: %d"):format(shop.state(), shop.cars, shop.cars > 0 and shop.seconds / shop.cars or 0,
+			Logic.cash(shop.spent), Logic.cash(shop.raised), each(shop.sold.up), each(shop.sold.plain), math.floor(CFG.ShopShare * 100 + 0.5), CFG.ShopSeen, shop.tries[1] or 0, shop.tries[2] or 0, shop.tries[3] or 0, shop.tries[4] or 0)
+	end)
+end
+end)
+
 -- ==================== 23_flip.luau ====================
 Ctx.part("23_flip", function()
 do
@@ -5053,9 +5662,20 @@ do
 	local Settings, Resale = Ctx.Game.Settings, Ctx.Game.Resale
 	local T = "Farming"
 	local CollectionService = game:GetService("CollectionService")
-	local flip: any = { sold = 0, bought = 0, earned = 0, rest = {}, tries = {}, refused = {}, asked = 0, raised = 0, last = "nothing yet" }
+	local flip: any = { workAt = -math.huge, sold = 0, bought = 0, earned = 0, rest = {}, tries = {}, refused = {}, asked = 0, raised = 0, last = "nothing yet" }
 	api.flip = flip
 
+	local O = "Sell all cars"
+	Ctx.option({ tab = T, section = O, kind = "choice", key = "SellOut", default = "Bought by script", title = "Which cars", front = true, values = { "All", "Bought by script" }, order = 1 })
+	Ctx.option({ tab = T, section = O, kind = "button", title = "Sell all cars", verb = "Sell all", style = "accent", hint = "Parks them on your plot and lists them. Press again to stop", order = 2,
+		confirm = function(): boolean -- the own cars are asked for twice
+			return CFG.SellOut == "All" and flip.out == nil
+		end, fn = function(): (string, string)
+			return flip.sellOut()
+		end })
+	Ctx.option({ tab = T, section = O, kind = "info", title = "Progress", order = 3, fn = function()
+		return flip.outText()
+	end })
 	Ctx.option({ tab = T, section = "Auto play", kind = "toggle", key = "AutoPlay", default = false, title = "Auto play", style = "big", front = true,
 		hint = "Buys, lists and sells cars again and again", order = 1, changed = function(on)
 			if on and Farm.alive and not Farm.running then
@@ -5065,18 +5685,35 @@ do
 	local B = "Buying and selling"
 	Ctx.option({ tab = T, section = B, kind = "choice", key = "BuyMax", default = 0, title = "Highest price per car", values = Logic.cashSteps("Any price", 1e4), order = 2 })
 	Ctx.option({ tab = T, section = B, kind = "choice", key = "BuyLeast", default = 0, title = "Least profit per car", hint = "The best profit is always bought first", values = Logic.cashSteps("Any profit", 1e3), order = 3 })
-	Ctx.option({ tab = T, section = B, kind = "toggle", key = "BuyBroken", default = true, title = "Broken cars too", hint = "Most dealer cars are broken. Sold as they are", order = 4 })
+	Ctx.option({ tab = T, section = B, kind = "toggle", key = "BuyBroken", default = true, title = "Broken cars too", hint = "Most dealer cars are broken. Repaired when upgrades are on", order = 4 })
 	Ctx.option({ tab = T, section = B, kind = "toggle", key = "BuyBargain", default = true, title = "Bargain when buying", hint = "Asks the dealer once for a lower price", order = 5 })
 	Ctx.option({ tab = T, section = B, kind = "slider", key = "SellAt", default = 100, min = 50, max = 100, step = 1, unit = "%", title = "Asking price", hint = "100 is the most the game allows", order = 6 })
-	Ctx.option({ tab = T, section = B, kind = "choice", key = "Haggle", default = "Normal", title = "Ask customers for more", hint = "Bold brings more, but some walk away", order = 7,
-		values = { "Off", "Careful", "Normal", "Bold" } })
+	Ctx.option({ tab = T, section = B, kind = "choice", key = "Haggle", default = "Normal", title = "Ask customers for more", hint = "Stops by itself when they never say yes", order = 7,
+		values = { "Off", "Careful", "Normal", "Bold" }, changed = function() -- a new choice gets a new chance
+			CFG.HaggleNo, CFG.HaggleLuck = 0, 1
+		end })
+	Ctx.option({ tab = T, section = B, kind = "toggle", key = "GoodFirst", default = true, title = "Good deals first", hint = "Small deals only while there is nothing better to do", order = 3.5 })
+	Ctx.setting("HaggleNo", 0) -- customers in a row who did not pay more
+	Ctx.setting("TypicalProfit", 0) -- of the cars bought lately
+	Ctx.setting("ListGap", 1.2) -- seconds between two cars at the computer, longer after each "Please wait a bit."
 	Ctx.option({ tab = T, section = B, kind = "toggle", key = "SellAll", default = false, title = "Sell my other cars too", hint = "Off sells only what the script bought", order = 8 })
 	Ctx.option({ tab = T, section = B, kind = "text", key = "SellNever", default = "", title = "Never sell", placeholder = "supra, m3", order = 9 })
 	Ctx.option({ tab = T, section = B, kind = "toggle", key = "SafetyBreak", default = true, title = "Safety break", hint = "Rests 1 minute every 15 minutes, then goes on by itself", order = 10 })
 	Ctx.option({ tab = T, section = B, kind = "toggle", key = "AutoFind", default = true, title = "Find cars by itself", hint = "Looks for new house cars after every dealership reset", order = 5.5 })
+	api.shop.options(T, "Upgrades")
 	Ctx.setting("HaggleLuck", 1)
 	Ctx.setting("BoughtSerials", {})
 
+	-- where the time goes: step -> { times, seconds }
+	flip.time, flip.sales = {}, {}
+	local function spent(what, from)
+		local t = flip.time[what] or { 0, 0 }
+		t[1], t[2] = t[1] + 1, t[2] + os.clock() - from
+		flip.time[what] = t
+	end
+	local function pace(): (number?, number?)
+		return Logic.pace(flip.sales, os.clock(), flip.since or os.clock())
+	end
 	local press1, conns, trigger = firesignal, getconnections, fireproximityprompt -- of the executor, each may be missing
 	local canPress = type(press1) == "function" or type(conns) == "function"
 	function api.pressButton(b): boolean -- what the game does when this button of its own window is clicked
@@ -5104,6 +5741,7 @@ do
 			end
 		end))
 	end
+	api.usePrompt = usePrompt
 	local function window(name): any
 		local pg = LocalPlayer:FindFirstChild("PlayerGui")
 		return pg and pg:FindFirstChild(name)
@@ -5139,12 +5777,15 @@ do
 	local function patient(send, ...): (any, any) -- the calls keep a distance of their own: "early" means not sent yet
 		local a, b
 		local busy = 0
-		for _ = 1, 16 do
+		for _ = 1, 80 do
 			a, b = send(...)
 			if b == "early" then
-				task.wait(0.5)
-			elseif a == false and Logic.tellsToWait(b) and busy < 4 and Farm.running then -- "Please wait a bit."
+				task.wait(0.1)
+			elseif a == false and Logic.tellsToWait(b) and busy < 4 and (Farm.running or flip.out) then -- "Please wait a bit."
 				busy += 1
+				if (...) == "Sell.List" then
+					CFG.ListGap = math.min(CFG.ListGap + 0.4, 3)
+				end
 				task.wait(3)
 			else
 				break
@@ -5218,6 +5859,12 @@ do
 		end
 	end
 	local byHand = false -- a click of the player is on its way
+	function flip.hand(on: boolean?): boolean -- the challenges button takes and frees it, too
+		if on ~= nil then
+			byHand = on
+		end
+		return byHand
+	end
 	local function serials(): any
 		local t = {}
 		for _, c in api.cars() do
@@ -5232,20 +5879,22 @@ do
 		CFG.BoughtSerials = list
 		Ctx.saveSettings()
 	end
-	local function adopt() -- a car that arrived after the wait below (live 27.12.: 8.4 s) still belongs to its purchase
-		local late = flip.late
-		if not late then
-			return
-		elseif os.clock() > late.ends then
-			flip.late = nil
-			return
-		end
-		for _, c in api.cars() do
-			if not late.before[c.Name] and c:GetAttribute("CarName") == late.key then
-				flip.late = nil
-				mineNow(c.Name)
+	flip.late = {} -- purchases whose car did not arrive in time (live 27.12.: 8.4 s): it still belongs to the script
+	local function adopt()
+		for i = #flip.late, 1, -1 do
+			local late = flip.late[i]
+			local came = nil
+			for _, c in api.cars() do
+				if not came and not late.before[c.Name] and not CFG.BoughtSerials[c.Name] and c:GetAttribute("CarName") == late.key then
+					came = c.Name
+				end
+			end
+			if came then
+				mineNow(came)
 				Ctx.log("a car bought before arrived late: " .. late.title)
-				return
+			end
+			if came or os.clock() > late.ends then
+				table.remove(flip.late, i)
 			end
 		end
 	end
@@ -5287,7 +5936,7 @@ do
 			local said = saidSince(began)
 			return stop("The seller did not answer" .. (said and ": " .. said or ""))
 		end
-		task.wait(1) -- the game turns the camera to the seller and fills its window
+		task.wait(0.4) -- the game turns the camera to the seller and fills its window
 		local price = api.buyerPrice(tonumber(slot:GetAttribute("Price")) or 0)
 		if CFG.BuyBargain and (tonumber(slot:GetAttribute("BaraginTries")) or 0) >= 1 and slot:GetAttribute("CanBaragin") == true and going() then
 			local percent = Logic.sellPercent(Ctx.num({ "stats", "level" }, 1), api.pass("BargainSkill"))
@@ -5295,11 +5944,19 @@ do
 				Ctx.waitFor(function()
 					return mine.answer ~= nil or mine.over
 				end, 6)
-				task.wait(0.5)
+				local full = price
+				if mine.answer ~= "Fail" then
+					Ctx.waitFor(function() -- the new price
+						return mine.over or mine.answer == "Success" and mine.lower ~= nil or api.buyerPrice(tonumber(slot:GetAttribute("Price")) or 0) < full
+					end, 0.5)
+				end
 				price = api.buyerPrice(tonumber(slot:GetAttribute("Price")) or 0)
 				if mine.answer == "Success" and mine.lower and mine.lower < price then
 					price = mine.lower
 				end
+				flip.bargains = (flip.bargains or 0) + 1
+				flip.lower = (flip.lower or 0) + (price < full and 1 or 0)
+				flip.off = (flip.off or 0) + math.max(0, full - price)
 			end
 		end
 		if mine.over then
@@ -5319,14 +5976,19 @@ do
 		end
 		Ctx.waitFor(function() -- also after STOP: the purchase is on its way, and its car has to be known
 			for _, c in api.cars() do
-				if not before[c.Name] then
+				local key = c:GetAttribute("CarName")
+				local other = false -- another model that is still on its way from an earlier purchase. Of the same model either one will do, adopt() takes the second
+				for _, late in key ~= r.key and flip.late or {} do
+					other = other or late.key == key
+				end
+				if not before[c.Name] and not other then
 					fresh = c.Name
 				end
 			end
 			return fresh ~= nil or not mine.sold and Logic.tellsFull(saidSince(began))
 		end, 15)
 		if not fresh then
-			flip.late = { before = before, key = r.key, title = r.title, ends = os.clock() + 180 }
+			table.insert(flip.late, { before = before, key = r.key, title = r.title, ends = os.clock() + 180 })
 			flip.saidNo = not mine.sold
 			local said = saidSince(began)
 			return stop(mine.sold and "Sold, but the car did not arrive yet" or "The seller did not sell it" .. (said and ": " .. said or ""))
@@ -5386,8 +6048,8 @@ do
 		flip.tries[key], flip.rest[key] = nil, nil
 	end
 	local function cost(folder): number
-		local n = 0
-		for _, a in { "BoughtPrice", "CheckPrice", "FixPrice", "MoneySpent" } do
+		local n = CFG.ShopPaid[folder.Name] or 0 -- what the script really paid in the workshop counts instead of the game's own sums
+		for _, a in n > 0 and { "BoughtPrice", "CheckPrice" } or { "BoughtPrice", "CheckPrice", "FixPrice", "MoneySpent" } do
 			n += tonumber(folder:GetAttribute(a)) or 0
 		end
 		return n
@@ -5410,12 +6072,14 @@ do
 		end
 		return n
 	end
-	local function forSale(folder): boolean -- a car the script may sell, listed or not
+	local function sellable(folder): boolean -- the game lets it go and the player did not name it under "Never sell"
 		local key = tostring(folder:GetAttribute("CarName"))
 		local car = Settings.Cars[key]
 		return folder:GetAttribute("CarLockedMirror") ~= true and folder:GetAttribute("GloballyListedID") == nil and car ~= nil
-			and (CFG.SellAll or CFG.BoughtSerials[folder.Name] == true)
-			and not Logic.wanted(table.concat({ key, tostring(car.engName), Logic.realName(key, car.engName) or "" }, " "), CFG.SellNever, false)
+			and not Logic.wanted(table.concat({ key, tostring(car.engName), Logic.realName(key) or "" }, " "), CFG.SellNever, false)
+	end
+	local function forSale(folder): boolean -- a car the script may sell, listed or not
+		return not (api.challenges and api.challenges.holds(folder)) and (CFG.SellAll or CFG.BoughtSerials[folder.Name] == true) and sellable(folder)
 	end
 	local function stock(): number -- cars that wait for a free place
 		local n = 0
@@ -5439,49 +6103,6 @@ do
 		local f = flip.full
 		return f ~= nil and #api.cars() >= f.count and Ctx.num({ "land", "max" }) == f.max and os.clock() < f.ends
 	end
-	local function nextBuy(): (any, string?)
-		if noRoom() then
-			local n = 0
-			for _, c in api.cars() do
-				n += forSale(c) and 1 or 0
-			end
-			return nil, ("garage full, %d cars"):format(#api.cars()) .. (n == 0 and ', all of them your own. Turn on "Sell my other cars too" or make room' or "")
-		end
-		if api.market.refilling() then
-			return nil, "the dealerships get new cars right now"
-		end
-		local o, why = { maxPrice = CFG.BuyMax, minCash = CFG.BuyLeast, broken = CFG.BuyBroken }, "no car on the market fits your rules"
-		for _, r in Logic.marketList(api.market.list, { sort = "Best profit", broken = true }) do
-			if not Logic.flipNo(r, o) then
-				local ok, no = Logic.maySpend(r.price, Ctx.num(MONEY), 0, 0, CFG.KeepCash)
-				if resting(r.id) then
-					why = "trying the next sellers again in a moment"
-				elseif not ok then
-					why = tostring(no)
-				elseif r.house and not api.slotPos(r.name) and not api.market.findable(r) then
-					why = CFG.AutoFind and "some houses were not found, next try soon" or 'cars at unknown houses. Turn on "Find cars by itself"'
-				else
-					return r, nil
-				end
-			end
-		end
-		return nil, why
-	end
-	flip.next = nextBuy
-	local talkSince: number? = nil
-	local function talking(): boolean -- the player is in a window of the game; one that never ends does not hold the farm for good
-		if LocalPlayer:GetAttribute("IsInConvo") ~= true then
-			talkSince = nil
-			return false
-		end
-		talkSince = talkSince or os.clock()
-		return os.clock() - (talkSince :: number) < 60
-	end
-	-- The loop: buy until the garage is full or nothing fits, park and list all of them, sell. As soon as no customer came for IDLE seconds and
-	-- there is room again, the next tour starts
-	local IDLE = 20
-	local shopping = true
-	flip.workAt = -math.huge -- the last car listed or customer answered
 	local function toList(): boolean -- a car waits at home and may be put on sale now
 		if limit() and listCount() >= (limit() :: number) then
 			return false
@@ -5493,12 +6114,114 @@ do
 		end
 		return false
 	end
+	-- Small deals fill what is left: when there is nothing to sell or no customer comes, a few at a time
+	local small = 0 -- bought in this tour
+	local function smallOk(): boolean
+		if not CFG.GoodFirst then
+			return true
+		elseif small > 0 then
+			return small < 4
+		end
+		return not toList() and (listCount() == 0 or os.clock() - flip.workAt >= 20)
+	end
+	local function way(r): number -- seconds
+		local spot = api.slotPos(r.name)
+		local _, root = Ctx.character()
+		if not spot or not root then
+			return r.house and 20 or 4
+		end
+		local far, stop = (root.Position - spot).Magnitude, math.huge
+		if far > 330 then
+			for _, s in api.stops() do
+				stop = math.min(stop, (s.pos - spot).Magnitude)
+			end
+		end
+		return Logic.waySeconds(far, stop < 1e5 and stop or 0)
+	end
+	-- the best car now: its profit less what the way there costs at the pace of the last half hour. The third: how many cars fit
+	local function nextBuy(): (any, string?, number?)
+		if noRoom() then
+			local n = 0
+			for _, c in api.cars() do
+				n += forSale(c) and 1 or 0
+			end
+			return nil, ("garage full, %d cars"):format(#api.cars()) .. (n == 0 and ', all of them your own. Turn on "Sell my other cars too" or make room' or "")
+		end
+		if api.market.refilling() then
+			return nil, "the dealerships get new cars right now"
+		end
+		local o, why = { maxPrice = CFG.BuyMax, minCash = CFG.BuyLeast, broken = CFG.BuyBroken }, "no car on the market fits your rules"
+		local _, money = pace()
+		local best, top, fits = nil :: any, -math.huge, 0
+		local little = smallOk()
+		local rows = Logic.marketList(api.market.list, { sort = "Best profit", broken = true })
+		for _, r in rows do
+			r.total = r.profit + api.shop.gain(r.car, r.price)
+		end
+		table.sort(rows, function(a, b)
+			if a.total == b.total then
+				return a.name < b.name
+			end
+			return a.total > b.total
+		end)
+		for _, r in rows do
+			if best and r.total <= top then
+				fits += not Logic.flipNo(r, o) and (little or not Logic.smallDeal(r.total, CFG.TypicalProfit)) and 1 or 0
+			elseif not Logic.flipNo(r, o) then
+				local ok, no = Logic.maySpend(r.price, Ctx.num(MONEY), 0, 0, CFG.KeepCash)
+				if resting(r.id) then
+					why = "trying the next sellers again in a moment"
+				elseif not ok then
+					why = tostring(no)
+				elseif r.house and not api.slotPos(r.name) and not api.market.findable(r) then
+					why = CFG.AutoFind and "some houses were not found, next try soon" or 'cars at unknown houses. Turn on "Find cars by itself"'
+				elseif not little and Logic.smallDeal(r.total, CFG.TypicalProfit) then
+					why = best and why or "only small deals left, selling comes first"
+				else
+					fits += 1
+					local score = r.total - (money or 0) * way(r)
+					if Logic.smallDeal(r.total, CFG.TypicalProfit) and CFG.GoodFirst then
+						score -= 2e12
+					elseif r.house and not api.slotPos(r.name) then -- a search takes a minute or more: cars at known places first
+						score -= 1e12
+					end
+					if score > top then
+						best, top = r, score
+					end
+				end
+			end
+		end
+		return best, not best and why or nil, fits
+	end
+	flip.next = nextBuy
+	local talkSince: number? = nil
+	local function talking(): boolean -- the player is in a window of the game; one that never ends does not hold the farm for good
+		if LocalPlayer:GetAttribute("IsInConvo") ~= true then
+			talkSince = nil
+			return false
+		end
+		talkSince = talkSince or os.clock()
+		return os.clock() - (talkSince :: number) < 60
+	end
+	-- The loop: buy until the garage is full or nothing fits, park and list all of them, sell. The next tour does not wait until all are sold: with
+	-- a quarter of the places free it starts as soon as no customer is there, so the others stay on sale meanwhile. For less room it waits longer
+	local shopping = true
 	local function tour(): any -- the next car to buy, nil = the cars at home come first
-		if resting("buying") or not shopping and ((toList() and not resting("computer")) or listCount() > 0 and os.clock() - flip.workAt < IDLE) then
+		if resting("buying") or not shopping and toList() and not resting("computer") then
 			return nil
 		end
-		local r = nextBuy()
+		local r, _, fits = nextBuy()
+		if r and not shopping and listCount() > 0 then
+			local size = Ctx.num({ "land", "max" })
+			local free = (flip.full and math.min(flip.full.count, size) or size) - #api.cars()
+			if os.clock() - flip.workAt < Logic.restockWait(math.min(free, fits or 0), size) then
+				return nil
+			end
+		end
 		shopping = r ~= nil
+		if not r then
+			small = 0
+		end
 		return r
 	end
 	function flip.why(): string -- shown when there is really nothing to do
@@ -5508,6 +6231,7 @@ do
 		local r, why = nextBuy()
 		return r and "going for " .. r.title or tostring(why)
 	end
+	flip.talking = talking
 	local breakAt, breakEnds = nil :: number?, nil :: number?
 	Ctx.job("safety break", 10, function() -- between two jobs, never in the middle of a deal. Afterwards everything that failed gets a new chance
 		if not api.may("AutoPlay") or not CFG.SafetyBreak or byHand then
@@ -5523,7 +6247,7 @@ do
 			breakAt, breakEnds = now + 900, nil
 			table.clear(flip.rest)
 			table.clear(flip.tries)
-			flip.limit, flip.fails, shopping = nil, 0, true
+			flip.limit, flip.fails, shopping, small = nil, 0, true, 0
 			api.market.again()
 			Ctx.log("the safety break is over")
 			return false
@@ -5546,7 +6270,12 @@ do
 		if not r then
 			return false
 		end
-		local lost, left = api.market.lost()
+		local began = os.clock()
+		flip.since = flip.since or began
+		local lost, left = nil :: any, 0
+		if r.house and not api.slotPos(r.name) then
+			lost, left = r, select(2, api.market.lost())
+		end
 		if lost then
 			Farm.phase = ("looking for the %s, %d houses to find"):format(lost.title, left)
 			getUp()
@@ -5554,6 +6283,7 @@ do
 				return Farm.running and api.may("AutoPlay")
 			end)
 			flip.found = (flip.found or 0) + (found and 1 or 0)
+			spent("house search", began)
 			return true
 		end
 		Farm.phase = ("buying %s for %s"):format(r.title, Logic.cash(r.price))
@@ -5579,7 +6309,7 @@ do
 			end
 			return true
 		end
-		task.wait(0.5) -- after a long way the seller loads now
+		task.wait(0.15) -- after a long way the seller loads now; buyHere waits for its prompt
 		if Farm.running then
 			local near = api.slotPos(r.name)
 			if near and (near - spot).Magnitude > 4 then
@@ -5598,6 +6328,9 @@ do
 			calm("buying")
 			calm(r.id)
 			flip.fails = 0
+			small += Logic.smallDeal(r.total or r.profit, CFG.TypicalProfit) and 1 or 0
+			CFG.TypicalProfit = CFG.TypicalProfit > 0 and math.floor(CFG.TypicalProfit * 0.9 + (r.total or r.profit) * 0.1) or r.total or r.profit
+			spent("buy", began)
 			flip.rest[r.id] = os.clock() + 10 -- the list still shows it for a moment
 			api.alert("Cars", text)
 		elseif Farm.running and flip.saidNo and (Logic.tellsFull(text) or #api.cars() >= Ctx.num({ "land", "max" })) then
@@ -5744,7 +6477,7 @@ do
 
 	-- The server lists only cars that stand on the floor of the dealership (live 27.12.: "The vehicle must be on your plot to be listed."). A bought car
 	-- arrives on a ParkingSpawn in front of it. So the player sits down in it, it moves to a free place inside, the player gets out
-	flip.move, flip.moved = {}, 0
+	flip.move, flip.moved, flip.high = {}, 0, {}
 	local function floors(): any -- the plot itself and the tiles the player added, the same parts the game's own builder asks for
 		local plot, out = api.myPlot(), {}
 		local ground = plot and plot:FindFirstChild("Ground")
@@ -5784,7 +6517,7 @@ do
 					local function near(p, d): boolean
 						return p ~= nil and Vector3.new(p.X - at.Position.X, 0, p.Z - at.Position.Z).Magnitude < d
 					end
-					if not near(pc, 18) and not near(land, 14) then
+					if not near(pc, 18) and not near(land, 14) and not api.shop.taken(at, wide, long) then
 						local free = true
 						for _, part in Workspace:GetPartBoundsInBox(at * CFrame.new(0, 3.7, 0), Vector3.new(wide, 5, long), params) do
 							if cars and part:IsDescendantOf(cars) or pass == 1 and part.CanCollide then
@@ -5801,37 +6534,24 @@ do
 		end
 		return nil
 	end
-	local function toFloor(folder, move, going): (boolean, string)
-		local m = model(folder)
-		if not m then
-			return false, "The car is not at your dealership yet"
-		elseif inside(m) and not flip.move[folder.Name] then
-			return true, ""
-		end
+	-- the player into the driver's seat of a car. -> its seat, or nil and why
+	local function sitDown(m, top, move, going): (any, string)
 		local _, _, hum = Ctx.character()
 		local seat, prompt = m:FindFirstChild("DriverSeat", true), m:FindFirstChild("DrivePrompt", true)
-		local ground = floors()[1]
-		if not ground then
-			return false, "The floor of your dealership is not loaded"
-		elseif not hum or not seat or not prompt then
-			return false, "The car is not loaded yet"
+		local slow = flip.slow == true
+		if not hum or not seat or not prompt then
+			return nil, "The car is not loaded yet"
 		elseif seat.Occupant and seat.Occupant ~= hum then
-			return false, "Somebody sits in it"
-		end
-		local spot = freeSpot(m)
-		if not spot then
-			return false, "No free place on your dealership floor"
-		end
-		local top = ground.Position.Y + ground.Size.Y / 2
-		if hum.SeatPart ~= seat then
+			return nil, "Somebody sits in it"
+		elseif hum.SeatPart ~= seat then
 			getUp()
 			local door = placeOf(prompt.Parent) or seat.Position
 			local out = Vector3.new(door.X - seat.Position.X, 0, door.Z - seat.Position.Z)
 			out = out.Magnitude > 0.5 and out.Unit or -seat.CFrame.RightVector
 			if not move(Vector3.new(door.X, top, door.Z) + out * 3) then
-				return false, "Could not get to the car"
+				return nil, "Could not get to the car"
 			end
-			task.wait(0.3)
+			task.wait(slow and 0.3 or 0.1)
 			for try = 1, 3 do
 				usePrompt(prompt, try == 2)
 				if Ctx.waitFor(function()
@@ -5841,15 +6561,18 @@ do
 				end
 			end
 			if hum.SeatPart ~= seat then
-				return false, going() and "Could not get into the car" or "Stopped"
+				return nil, going() and "Could not get into the car" or "Stopped"
 			end
-			task.wait(0.5) -- from now on this PC moves the car
+			task.wait(slow and 0.5 or 0.25) -- from now on this PC moves the car
 		end
-		local high = math.clamp(m:GetPivot().Position.Y - top, 1.5, 6) -- how high it stands on its wheels
-		local to = spot * CFrame.new(0, high + 0.3, 0)
-		local good = false
-		for _ = 1, 3 do
-			if not going() or hum.SeatPart ~= seat then
+		return seat, ""
+	end
+	flip.sitDown, flip.model = sitDown, model
+	-- moves the car the player sits in. fits() = is it where it should be
+	local function shift(m, seat, to, going, fits): boolean
+		local _, _, hum = Ctx.character()
+		for try = 1, 3 do
+			if not going() or not hum or hum.SeatPart ~= seat then
 				break
 			end
 			for _, p in m:GetDescendants() do
@@ -5858,19 +6581,44 @@ do
 				end
 			end
 			m:PivotTo(to)
-			task.wait(1) -- long enough to see the server put it back
-			good = inside(m) and (m:GetPivot().Position - to.Position).Magnitude < 10
-			if good then
-				break
+			task.wait((flip.slow or try > 1) and 1 or 0.4) -- to see the server put it back. What comes later is seen before the car is listed
+			if fits() and (m:GetPivot().Position - to.Position).Magnitude < 10 then
+				return true
 			end
 		end
+		return false
+	end
+	local function toFloor(folder, move, going): (boolean, string)
+		local m = model(folder)
+		if not m then
+			return false, "The car is not at your dealership yet"
+		elseif inside(m) and not flip.move[folder.Name] and not api.shop.holds(m) then
+			return true, ""
+		end
+		local ground = floors()[1]
+		if not ground then
+			return false, "The floor of your dealership is not loaded"
+		end
+		local spot = freeSpot(m)
+		if not spot then
+			return false, "No free place on your dealership floor"
+		end
+		local top = ground.Position.Y + ground.Size.Y / 2
+		local seat, why = sitDown(m, top, move, going)
+		if not seat then
+			return false, why
+		end
+		local high = flip.high[folder.Name] or math.clamp(m:GetPivot().Position.Y - top, 1.5, 6) -- how high it stands on its wheels
+		local good = shift(m, seat, spot * CFrame.new(0, high + 0.3, 0), going, function()
+			return inside(m) and not api.shop.holds(m)
+		end)
 		getUp()
 		if not good then
 			return false, "The car did not stay on the floor"
 		end
 		flip.move[folder.Name] = nil
 		flip.moved += 1
-		task.wait(0.3)
+		task.wait(flip.slow and 0.3 or 0.1)
 		return true, ""
 	end
 	-- brings a car to the dealership that is not there or only half loaded
@@ -5887,6 +6635,67 @@ do
 			Ctx.waitFor(done, 8, 0.2)
 		end
 		return whole()
+	end
+	-- into the workshop on the plot, upgrades, and out again with toFloor. Whatever goes wrong here: the car is sold as it is
+	local function upgrade(folder, going)
+		local shop = api.shop
+		local m, ground = model(folder), floors()[1]
+		local prompt = shop.prompt()
+		if not m or not ground or not prompt then
+			return
+		end
+		for _, c in api.cars() do -- another car of the player stands there
+			local other = c ~= folder and model(c)
+			if other and shop.holds(other) then
+				Farm.phase = "making room in the workshop"
+				if not toFloor(c, Ctx.travel, going) then
+					shop.rest, shop.last = os.clock() + 60, titleOf(c) .. " stands in the workshop"
+					Ctx.log("workshop: " .. shop.last)
+					return
+				end
+			end
+		end
+		local top = ground.Position.Y + ground.Size.Y / 2
+		for round = 1, 2 do -- the second time all the way out and in again, facing the other way
+			Farm.phase = ("bringing %s to your workshop"):format(titleOf(folder))
+			local seat, why = sitDown(m, top, Ctx.travel, going)
+			if seat and round == 1 and not shop.holds(m) then -- how high it stands on its wheels: only true once it has landed
+				shop.stands(m, 0.2, going)
+				flip.high[folder.Name] = math.clamp(m:GetPivot().Position.Y - top, 1.2, 4)
+			end
+			local high = flip.high[folder.Name] or 2
+			local turned = round == 2
+			local function park(): boolean
+				local to = seat and shop.place(m, high, turned)
+				return to ~= nil and shift(m, seat, to, going, function()
+					return shop.holds(m)
+				end)
+			end
+			if not park() then
+				if going() then
+					shop.rest, shop.last = os.clock() + 30, seat and "the car did not stay in the workshop" or why
+					Ctx.log("workshop: " .. shop.last)
+				end
+				return
+			end
+			local began = os.clock()
+			local got = shop.work(folder, m, prompt, function(): boolean
+				turned = not turned
+				return park()
+			end, function(): boolean
+				getUp()
+				local p = placeOf(prompt.Parent)
+				local mid = m:GetPivot().Position
+				local back = Vector3.new(mid.X - p.X, 0, mid.Z - p.Z)
+				return Ctx.travel(Vector3.new(p.X, top, p.Z) + (back.Magnitude > 1 and back.Unit * 2 or Vector3.zero))
+			end, going, round == 2)
+			if got then
+				spent("upgrade", began)
+			end
+			if got ~= nil or not going() or round == 2 or not toFloor(folder, Ctx.travel, going) then
+				return
+			end
+		end
 	end
 	local function wantsFloor(text): boolean
 		return type(text) == "string" and string.find(string.lower(text), "plot", 1, true) ~= nil
@@ -5916,17 +6725,32 @@ do
 			return Farm.running and api.may("AutoPlay")
 		end
 		local ready: any = {}
+		local slowOnes = false
 		for _, c in list do
 			if not going() or #ready >= freeSlots() then
 				break
+			elseif #ready > 0 and listCount() > 0 and canPress and flip.customer() then
+				return true -- a customer for a car on sale comes first, the rest is parked after that
+			elseif slowOnes and #ready >= 4 then
+				break -- upgrades take a while: these four go on sale first
 			end
+			local began, moved = os.clock(), flip.moved
 			Farm.phase = "parking " .. titleOf(c) .. " on your floor"
 			local ok, text = false, "The car did not come to your dealership"
 			if fetch(c, going, Ctx.fire) then
+				if api.shop.wants(c) then
+					slowOnes = true
+					upgrade(c, going)
+					began = os.clock()
+					Farm.phase = "parking " .. titleOf(c) .. " on your floor"
+				end
 				ok, text = toFloor(c, Ctx.travel, going)
 			end
 			if ok then
 				table.insert(ready, c)
+				if flip.moved > moved then
+					spent("park", began)
+				end
 			elseif going() then
 				rest("list " .. c.Name, 30)
 				flip.last = titleOf(c) .. " not listed: " .. text
@@ -5938,7 +6762,9 @@ do
 			return true
 		end
 		Farm.phase = "starting your computer"
+		local began = os.clock()
 		local on, why = openPc(Ctx.travel, going)
+		spent("computer", began)
 		if on then
 			calm("computer")
 			local free = freeSlots()
@@ -5947,9 +6773,18 @@ do
 					break
 				end
 				Farm.phase = "listing " .. titleOf(c)
-				local ok, text, no = listIt(c, Ctx.ask)
+				began = os.clock()
+				local ok, text, no = false, "", false
+				local m = model(c)
+				if m and not inside(m) then -- the server put it back after all
+					text = "the server put it back, parking slower from now on"
+					flip.slow = true
+				else
+					ok, text, no = listIt(c, Ctx.ask)
+				end
 				if ok then
 					free -= 1
+					spent("list", began)
 					calm("list " .. c.Name)
 					flip.rest["list " .. c.Name] = os.clock() + 20 -- the attribute follows a moment later
 				elseif going() and wantsFloor(text) then
@@ -5976,6 +6811,262 @@ do
 		flip.workAt = os.clock()
 		return true
 	end)
+	-- The button "Sell all cars": every chosen car goes onto the floor and on sale. While the farm runs it is a job, otherwise a trip by hand;
+	-- START in the middle hands it over. q = { want, done, no = serial -> why not, tries, good, count, fails, stopped }
+	local function outChoice(): (any, number) -- the cars the button would take now, and how many of the chosen ones stay out
+		local out, kept = {}, 0
+		for _, c in api.cars() do
+			if not listed(c) and (CFG.SellOut == "All" or CFG.BoughtSerials[c.Name] == true) then
+				if sellable(c) then
+					table.insert(out, c)
+				else
+					kept += 1
+				end
+			end
+		end
+		return out, kept
+	end
+	local function outLeft(q): any
+		local out = {}
+		for _, c in api.cars() do
+			if q.want[c.Name] and not q.done[c.Name] and not q.no[c.Name] and not listed(c) and sellable(c) then
+				table.insert(out, c)
+			end
+		end
+		return out
+	end
+	local function outEnd(q, why: string?): string
+		if flip.out == q then
+			flip.out = nil
+			local text = ("%d of %d cars listed"):format(q.good, q.count)
+			local _, no = next(q.no)
+			why = why or no
+			flip.outSaid = text .. (why and q.good < q.count and ". " .. why or "")
+			Ctx.log("sell all cars: " .. flip.outSaid)
+			for serial, reason in q.no do
+				for _, c in api.cars() do
+					if c.Name == serial then
+						Ctx.log(("sell all cars: %s not listed: %s"):format(titleOf(c), reason))
+					end
+				end
+			end
+		end
+		return flip.outSaid
+	end
+	local function outStopped(q): boolean -- STOP was pressed after the button
+		return CFG.StoppedAt ~= 0 and CFG.StoppedAt ~= q.stopped
+	end
+	local function outSay(q, text)
+		q.now = text
+		if Farm.running then
+			Farm.phase = text
+		end
+	end
+	local function outRound(q, move, send, ask, going)
+		local function selling(): boolean -- customers make room meanwhile
+			return api.may("AutoPlay") and canPress and listCount() > 0
+		end
+		local function trouble(why) -- not the fault of one car
+			if going() then
+				q.fails += 1
+				q.wait = os.clock() + 5
+				if q.fails >= 3 then
+					outEnd(q, why)
+				end
+			end
+		end
+		local function refuse(c, why)
+			q.tries[c.Name] = (q.tries[c.Name] or 0) + 1
+			if q.tries[c.Name] >= 2 then
+				q.no[c.Name] = why
+			end
+		end
+		local list = outLeft(q)
+		if #list == 0 then
+			outEnd(q)
+			return
+		elseif freeSlots() <= 0 then
+			if selling() then
+				q.wait = os.clock() + 5
+			else
+				outEnd(q, ("The game allows %d cars on sale right now"):format(limit() or 0))
+			end
+			return
+		end
+		local spot = api.plotPos()
+		local _, root = Ctx.character()
+		if not spot or not root then
+			trouble("Your dealership is not there yet")
+			return
+		elseif (root.Position - spot).Magnitude > 60 and not screenOn() then
+			outSay(q, "going to your dealership")
+			getUp()
+			if not move(Ctx.ground(spot)) then
+				trouble("Could not get to your dealership")
+				return
+			end
+		end
+		local ready: any = {}
+		for i, c in list do
+			if not going() then
+				return
+			elseif #ready >= freeSlots() then
+				break
+			elseif #ready > 0 and selling() and flip.customer() then
+				return -- the customer first. What is parked stays parked
+			end
+			outSay(q, ("parking %s, %d of %d"):format(titleOf(c), i, #list))
+			local ok, text = false, "The car did not come to your dealership"
+			if fetch(c, going, send) then
+				if api.may("AutoPlay") and api.shop.wants(c) then
+					upgrade(c, going)
+				end
+				ok, text = toFloor(c, move, going)
+			end
+			if ok then
+				table.insert(ready, c)
+			elseif going() then
+				if text == "No free place on your dealership floor" and selling() then -- sold cars make room
+					q.wait = os.clock() + 20
+					break
+				end
+				refuse(c, text)
+			end
+		end
+		if #ready == 0 or not going() then
+			return
+		end
+		outSay(q, "starting your computer")
+		local on, why = openPc(move, going)
+		if not on then
+			closePc()
+			trouble(why)
+			return
+		end
+		q.fails = 0
+		local said, row = nil :: string?, 0 -- the same no for two cars in a row is about the places, not about the cars
+		for i, c in ready do
+			if not going() or not screenOn() then
+				break
+			end
+			outSay(q, ("listing %s, %d of %d"):format(titleOf(c), i, #ready))
+			local m = model(c)
+			if not m or not inside(m) then
+				flip.slow = true
+				refuse(c, "The car did not stay on the floor")
+			else
+				local ok, text, no = listIt(c, ask)
+				if ok then
+					q.done[c.Name] = true
+					q.good += 1
+					said, row = nil, 0
+					calm("list " .. c.Name)
+					flip.rest["list " .. c.Name] = os.clock() + 20 -- the attribute follows a moment later
+				elseif going() then
+					if wantsFloor(text) then
+						flip.move[c.Name] = true
+					end
+					refuse(c, text)
+					if no and not wantsFloor(text) and not Logic.tellsToWait(text) and not string.find(string.lower(text), "computer", 1, true) then
+						row = text == said and row + 1 or 1
+						said = text
+						if row >= 2 and listCount() > 0 then
+							for _, x in ready do -- it was not their fault
+								if q.no[x.Name] == text then
+									q.no[x.Name] = nil
+								end
+								q.tries[x.Name] = nil
+							end
+							flip.limit, flip.limitEnds = listCount(), os.clock() + 600
+							Ctx.log(("%d cars on sale is the most right now: %s"):format(flip.limit, text))
+							break
+						end
+					end
+				end
+			end
+		end
+		closePc()
+		flip.workAt = os.clock()
+	end
+	api.always("sell all cars stop", 0.2, function() -- no job runs after STOP, and the next START must not go on with it
+		if flip.out and outStopped(flip.out) then
+			outEnd(flip.out, "Stopped")
+		end
+	end)
+	Ctx.job("sell all cars", 200, function()
+		local q = flip.out
+		if not q or byHand then
+			return false
+		elseif talking() or q.wait and os.clock() < q.wait then
+			return false
+		end
+		q.wait = nil
+		outRound(q, Ctx.travel, Ctx.fire, Ctx.ask, function()
+			return Farm.running and flip.out == q
+		end)
+		return q.wait == nil
+	end)
+	function flip.outText(): string
+		local q = flip.out
+		if q then
+			return ("%d of %d listed, %s"):format(q.good, q.count, q.now or "starting")
+		end
+		local n, kept = outChoice()
+		return (flip.outSaid and flip.outSaid .. ". " or "") .. ("%d cars to list"):format(#n) .. (kept > 0 and (", %d stay: locked or on your never sell list"):format(kept) or "")
+	end
+	function flip.sellOut(): (string, string)
+		if flip.out then
+			return "Stopped. " .. outEnd(flip.out, "Stopped"), "info"
+		elseif not api.can("Sell.List") then
+			return "This version of the game has no way to list cars", "warn"
+		elseif byHand then
+			return "One thing at a time", "warn"
+		end
+		local list = outChoice()
+		if #list == 0 then
+			return "There is no car to list", "info"
+		end
+		local q: any = { want = {}, done = {}, no = {}, tries = {}, good = 0, count = #list, fails = 0, stopped = CFG.StoppedAt }
+		for _, c in list do
+			q.want[c.Name] = true
+		end
+		flip.out, flip.outSaid = q, nil
+		Ctx.log(("sell all cars: %d cars, %s"):format(#list, CFG.SellOut))
+		if Farm.running then
+			return ("Selling %d cars"):format(#list), "good"
+		end
+		byHand = true
+		local function going(): boolean
+			return Farm.alive and not Farm.running and flip.out == q and not outStopped(q)
+		end
+		local ok, err = pcall(function()
+			while going() do
+				if q.wait and os.clock() < q.wait then
+					task.wait(0.2)
+				else
+					q.wait = nil
+					outRound(q, function(feet): boolean
+						return (api.quietTrip("your dealership", feet))
+					end, api.fireNow, api.askNow, going)
+					task.wait()
+				end
+			end
+		end)
+		if Farm.alive then
+			pcall(closePc)
+		end
+		byHand = false
+		if not ok then
+			Ctx.log("sell all cars error: " .. tostring(err))
+			outEnd(q, "Something went wrong, see the Log")
+			return flip.outSaid, "bad"
+		elseif flip.out == q and Farm.running then
+			return "The farm goes on with it", "info"
+		elseif flip.out == q then
+			outEnd(q, "Stopped")
+		end
+		return flip.outSaid, q.good == q.count and "good" or "warn"
+	end
 	-- List and Unlist of the page, after a click
 	local function byComputer(what, before: any?): (string, string)
 		if byHand then
@@ -6021,7 +7112,7 @@ do
 	end
 
 	-- customers: the game's own window, read and answered like a player would ----------------------------------------------------
-	local function customer(): any
+	function flip.customer(): any
 		local folder, spot = Workspace:FindFirstChild("Characters"), api.plotPos()
 		local best, far = nil, 140
 		for _, m in folder and spot and folder:GetChildren() or {} do
@@ -6040,13 +7131,15 @@ do
 		local asking = Logic.readOffer(at(ui, "CarInfo.Details.SellPrice") and at(ui, "CarInfo.Details.SellPrice").Text)
 		local label, built = at(ui, "CarInfo.CarName.TextLabel"), at(ui, "CarInfo.Details.Model") -- the label Mileage is never filled by the game
 		local year, most, one, id = built and Logic.readOffer(built.Text), 0, nil :: number?, "?"
+		local sure: any = false
 		for _, c in api.cars() do
 			if listed(c) then
 				local car = Settings.Cars[c:GetAttribute("CarName")] or {}
 				most = math.max(most, cost(c))
+				local fits = asking ~= nil and math.abs(math.floor((api.ceiling(c) or 0) * CFG.SellAt / 100) - asking) <= asking * 0.01 -- tells an upgraded car from the same model without
 				if label and (label.Text == car.engName or label.Text == car.FakeName) and (year == nil or tonumber(c:GetAttribute("Year")) == year) then
-					if cost(c) >= (one or 0) then
-						one, id = cost(c), c.Name
+					if fits and not sure or fits == sure and cost(c) >= (one or 0) then
+						one, id, sure = cost(c), c.Name, fits
 					end
 				end
 			end
@@ -6066,11 +7159,15 @@ do
 		end
 	end
 	local function question(ui, msg): number? -- presses Sell: the game writes the offer that counts now into its question
-		api.pressButton(at(ui, "Main.Sell"))
 		local sure = at(ui, "ConfirmationFrame")
-		Ctx.waitFor(function()
-			return sure.Visible or not Farm.running or not ui.Enabled
-		end, 3)
+		for _ = 1, 3 do -- a press that came too early is lost
+			api.pressButton(at(ui, "Main.Sell"))
+			if Ctx.waitFor(function()
+				return sure.Visible or not Farm.running or not ui.Enabled
+			end, 1) then
+				break
+			end
+		end
 		task.wait(0.1)
 		return ui.Enabled and sure.Visible and Logic.readOffer(msg.Text) or nil
 	end
@@ -6082,6 +7179,9 @@ do
 			return offer
 		end
 		local chance = chanceOf(ui)
+		if not chance and Logic.stopAsking(CFG.HaggleNo, CFG.HaggleLuck) then
+			return offer
+		end
 		for _ = 1, 2 do
 			local want = Logic.askMore(offer, asking, how, CFG.HaggleLuck, chance)
 			if not want or want <= offer or not Farm.running then
@@ -6101,6 +7201,10 @@ do
 			local took = now and now >= want
 			if not chance then
 				Ctx.set("HaggleLuck", Logic.luck(CFG.HaggleLuck, took, not ui.Enabled))
+				CFG.HaggleNo = took and 0 or CFG.HaggleNo + 1
+				if CFG.HaggleNo == Logic.NOES then
+					Ctx.log("customers do not pay more when asked: their offers are taken as they are from now on")
+				end
 			end
 			flip.asked += 1
 			flip.raised += took and 1 or 0
@@ -6119,6 +7223,7 @@ do
 	end
 	local openSince = nil :: number?
 	Ctx.job("answer a customer", 100, function()
+		local began = os.clock()
 		if not api.may("AutoPlay") or not canPress or byHand then
 			return false
 		end
@@ -6134,7 +7239,7 @@ do
 				return false
 			end
 		else
-			c = customer()
+			c = flip.customer()
 			if not c or talking() then
 				return false
 			end
@@ -6142,6 +7247,7 @@ do
 			if shopping and root and (root.Position - c.pos).Magnitude > 200 and tour() then -- they wait, the tour goes on
 				return false
 			end
+			began = os.clock()
 			Farm.phase = "a customer is here"
 			getUp()
 			if not Ctx.travel(c.pos + Vector3.new(3, 0, 3)) or not Farm.running then
@@ -6163,7 +7269,7 @@ do
 		Ctx.waitFor(function()
 			return Logic.readOffer(msg.Text) ~= nil or not ui.Enabled or not Farm.running
 		end, 15)
-		task.wait(0.5) -- the buttons work a moment after the offer
+		task.wait(0.2) -- the buttons work a moment after the offer
 		local offer = Logic.readOffer(msg.Text)
 		if not ui.Enabled or not Farm.running then
 			return true -- after STOP the window stays open for the player
@@ -6174,6 +7280,9 @@ do
 		local asking, paid, id = asked(ui)
 		local least = Logic.leastOffer(asking, paid, flip.refused[id] or 0)
 		local first = offer
+		if offer and asking then
+			api.shop.offered(id, offer, asking)
+		end
 		if offer and asking then
 			offer = haggle(ui, msg, offer, asking, least)
 			if not offer then
@@ -6204,6 +7313,13 @@ do
 				CFG.SoldEver += 1
 				Ctx.saveSettings()
 				flip.earned += offer - paid
+				flip.since = flip.since or began
+				table.insert(flip.sales, { os.clock(), offer - paid })
+				if #flip.sales > 600 then
+					table.remove(flip.sales, 1)
+				end
+				api.shop.wasSold(id, offer - paid)
+				spent("sell", began)
 				flip.refused[id] = nil
 				flip.last = ("sold for %s, %s profit"):format(Logic.cash(offer), Logic.cash(offer - paid)) .. (offer > (first or offer) and (", %s more than offered"):format(Logic.cash(offer - (first :: number))) or "")
 				api.alert("Cars", "Car " .. flip.last)
@@ -6227,6 +7343,13 @@ do
 			return false
 		end
 		if home("going to your dealership") then
+			local now = os.clock()
+			if flip.waitAt and now - flip.waitAt < 2 then
+				local t = flip.time.wait or { 1, 0 }
+				t[2] += now - flip.waitAt
+				flip.time.wait = t
+			end
+			flip.waitAt = now
 			Farm.phase = "waiting for customers, " .. onSale()
 			return true
 		end
@@ -6240,7 +7363,7 @@ do
 	end })
 	Ctx.option({ tab = T, section = S, kind = "info", title = "Next purchase", order = 3, fn = function()
 		local r, why = nextBuy()
-		return r and ("%s, %s profit"):format(r.title, Logic.cash(r.profit)) or tostring(why)
+		return r and ("%s, %s profit"):format(r.title, Logic.cash(r.total)) or tostring(why)
 	end })
 	Ctx.option({ tab = T, section = S, kind = "info", title = "On sale", order = 4, fn = function()
 		return onSale() .. (stock() > 0 and (", %d waiting"):format(stock()) or "")
@@ -6251,6 +7374,11 @@ do
 	Ctx.option({ tab = T, section = S, kind = "info", title = "Profit", order = 6, fn = function()
 		return Logic.cash(flip.earned)
 	end })
+	local function speed(): string
+		local cars, money = pace()
+		return cars and money and ("%s and %d cars an hour"):format(Logic.cash(money * 3600), math.floor(cars * 3600 + 0.5)) or "measuring"
+	end
+	Ctx.option({ tab = T, section = S, kind = "info", title = "Pace", order = 6.5, fn = speed })
 	Ctx.option({ tab = T, section = S, kind = "info", title = "Last", order = 7, fn = function()
 		return flip.last
 	end })
@@ -6299,6 +7427,21 @@ do
 	Ctx.row("Trips", function()
 		return ("%d by the game's teleport, %d of those failed"):format(api.rides.good, api.rides.bad)
 	end)
+	Ctx.row("Pace", function() -- the last half hour, and where the time went since the start
+		local out = {}
+		for _, k in { "buy", "house search", "upgrade", "park", "computer", "list", "sell" } do
+			local t = flip.time[k]
+			if t then
+				table.insert(out, ("%s %d x %.1f s"):format(k, t[1], t[2] / t[1]))
+			end
+		end
+		table.insert(out, ("waited for customers %d s"):format(flip.time.wait and flip.time.wait[2] or 0))
+		table.insert(out, ("dealers went down %d of %d times, %s saved"):format(flip.lower or 0, flip.bargains or 0, Logic.cash(flip.off or 0)))
+		return speed() .. "; " .. table.concat(out, ", ") .. (flip.slow and ", parking slowly" or "")
+	end)
+	Ctx.row("Sell all", function()
+		return flip.out and flip.outText() or flip.outSaid or "not used"
+	end)
 	Ctx.row("Flips", function()
 		return ("%d houses found, %d bought, %d parked on the floor, %d sold, %s profit, asked for more %d times, %d said yes, last: %s"):format(flip.found or 0, flip.bought, flip.moved, flip.sold, Logic.cash(flip.earned), flip.asked, flip.raised, flip.last)
 	end)
@@ -6333,6 +7476,20 @@ do
 	Ctx.option({ tab = "Farming", section = "Free rewards", kind = "toggle", key = "AutoDaily", default = true, title = "Daily login", hint = "Claims the reward of the day", order = 2 })
 	Ctx.option({ tab = "Farming", section = "Free rewards", kind = "toggle", key = "AutoPlaytime", default = true, title = "Playtime rewards", hint = "Claims each one when it is ready", order = 3 })
 	local refresh = api.poll("missions", 90, "Missions.Get", took)
+	api.missions = { list = list, known = function(): boolean
+		return state ~= nil
+	end, refresh = function(ask)
+		local t = ask("Missions.Get")
+		if type(t) == "table" then
+			took(t)
+		end
+	end, types = function(): any -- index -> Type
+		local out = {}
+		for i, m in state and state.Daily and type(state.Daily.Missions) == "table" and state.Daily.Missions or {} do
+			out[i] = m.Type
+		end
+		return out
+	end }
 	local function daySays(t)
 		daily = type(t.state) == "table" and t.state or t
 	end
@@ -6355,7 +7512,7 @@ do
 				if not resting(table.concat({ c.action, tostring(c.index or c.set or ""), tostring(c.dailyId) }, "/")) then
 					if Ctx.fire("Missions.Claim", c) then
 						got.claims += 1
-						Ctx.log("claimed: " .. (c.action == "ClaimDaily" and "a daily mission" or c.action == "ClaimMaster" and "the bonus of the day" or "season prizes"))
+						Ctx.log("claimed: " .. (c.action == "ClaimDaily" and "a daily mission" or c.action == "ClaimMaster" and "the bonus of the day" or c.action == "ClaimPath" and "a step of the mission path" or "season prizes"))
 					end
 					return
 				end
@@ -6868,6 +8025,9 @@ do
 	local function active(): any
 		return state and type(state.Active) == "table" and state.Active or nil
 	end
+	api.tow = { took = took, active = active, state = function(): any
+		return state
+	end }
 	local function go(title, field, other)
 		return function()
 			local a = active()
@@ -7098,6 +8258,1167 @@ do
 		end)
 		return ok and "Copied. Paste it into your browser" or SITE, ok and "good" or "info"
 	end })
+end
+end)
+
+-- ==================== 29_challenges.luau ====================
+Ctx.part("29_challenges", function()
+do
+	-- the challenges: the Abu Dhari event (clues, people, price tags, haraj jobs, gatekeepers) and the daily missions that need driving, photos, a
+	-- wash or tow jobs. By a button once, or by itself while START is on. Buying, selling, upgrading and repairing are the work of Auto play
+	local api = Ctx :: any
+	local flip = api.flip
+	local T, S = "Farming", "Challenges"
+	local Hunt = Ctx.Game.Hunt
+	local Tow = Ctx.Game.Tow or {}
+	local texts = Logic.huntTexts(Hunt)
+	local ch: any = { rest = {}, why = {}, fails = {}, count = 0, now = "nothing yet", photoAt = {}, greeted = {}, noTags = 0 }
+	api.challenges = ch
+	Ctx.setting("TagSpots", {}) -- key of a price tag -> "x y z" where it stood
+
+	-- the state of the event
+	local state: any, stateAt = nil, -math.huge
+	local function took(t)
+		if type(t) == "table" and (t.Chapters ~= nil or t.Tasks ~= nil or t.Show ~= nil) then
+			state, stateAt = t, os.clock()
+		end
+	end
+	api.heard("AbuDhariEventV1", function(kind, data)
+		if kind == "state" then
+			took(data)
+		end
+	end)
+	local function live(): boolean
+		if not Hunt or not api.can("Hunt.State") then
+			return false
+		end
+		local ok, on = pcall(function()
+			return type(Hunt.Live) ~= "function" or Hunt.Live(math.floor(Ctx.srvNow()))
+		end)
+		return ok and on == true
+	end
+	local huntAt = -math.huge
+	local function hunt(E, name, ...): any -- the server wants 0.6 s between two calls, whichever they are
+		local a, b
+		for _ = 1, 60 do
+			Ctx.waitFor(function()
+				return os.clock() - huntAt >= 0.75
+			end, 2)
+			a, b = E.ask(name, ...)
+			huntAt = os.clock()
+			if b ~= "early" then
+				break
+			end
+		end
+		return a
+	end
+	local function open(): any
+		local types, list = {}, {}
+		if api.missions then
+			list = api.missions.list()
+			for i, t in api.missions.types() do
+				types[i] = t
+			end
+		end
+		return Logic.challenges(live() and state or nil, texts, list, types)
+	end
+	local function refresh(E, now)
+		if live() and (now or os.clock() - stateAt > 45) then
+			took(hunt(E, "Hunt.State"))
+		end
+		if api.missions and (now or not api.missions.known()) then
+			api.missions.refresh(E.ask)
+		end
+	end
+	local function say(text)
+		ch.now = text
+		if Farm.running then
+			Farm.phase = text
+		end
+	end
+	local function flat(a, b): number
+		return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+	end
+
+	-- the things of the event in the map --------------------------------------------------------------------------------
+	local function shownKeys(): any
+		local out = {}
+		for _, key in state and type(state.Show) == "table" and state.Show or {} do
+			out[key] = true
+		end
+		return out
+	end
+	local function things(kinds): any -- { { key, prompt, pos, owner } } that are loaded and meant for this player
+		local out, keys = {}, shownKeys()
+		local folder = Workspace:FindFirstChild("AbuDhariEventV1")
+		for _, m in folder and folder:GetChildren() or {} do
+			local key = m:GetAttribute("AbuDhariKey")
+			local p = key and m:FindFirstChild("AbuDhariPrompt", true)
+			local kind = p and p:GetAttribute("AbuDhariKind")
+			if p and kinds[kind] and (kind == "gate" or keys[key]) then
+				local holder = p.Parent
+				local pos = holder and (holder:IsA("Attachment") and holder.WorldPosition or holder:IsA("BasePart") and holder.Position)
+				if pos then
+					table.insert(out, { key = key, prompt = p, pos = pos, owner = m:GetAttribute("AbuDhariOwner") })
+				end
+			end
+		end
+		return out
+	end
+	local function nearest(list, pos, far): any
+		local best = nil
+		for _, t in list do
+			local d = (t.pos - pos).Magnitude
+			if d < far then
+				best, far = t, d
+			end
+		end
+		return best
+	end
+	local function use(E, t): boolean -- goes to a thing and holds its prompt
+		local _, root = Ctx.character()
+		if not root then
+			return false
+		end
+		if (root.Position - t.pos).Magnitude > 8 then
+			local from = Vector3.new(root.Position.X - t.pos.X, 0, root.Position.Z - t.pos.Z)
+			local off = from.Magnitude > 1 and from.Unit * 3 or Vector3.new(3, 0, 0)
+			if not E.move(Ctx.ground(t.pos + off)) then
+				return false
+			end
+			task.wait(0.4)
+		end
+		if not E.going() or not t.prompt.Parent then
+			return false
+		end
+		api.usePrompt(t.prompt)
+		task.wait(0.8)
+		if t.prompt.Parent and t.prompt.Enabled and shownKeys()[t.key] then
+			api.usePrompt(t.prompt, true)
+			task.wait(0.8)
+		end
+		return true
+	end
+	-- pos = where the game says it is; area = only roughly: then it looks around there
+	local function find(E, pos, kinds, area): (boolean, string)
+		api.getUp()
+		local _, root = Ctx.character()
+		if not root or (root.Position - pos).Magnitude > 60 and not E.move(Ctx.ground(pos)) then
+			return false, "could not get there"
+		end
+		local reach = area and 400 or 80
+		local function look(seconds): any
+			local t = nil
+			Ctx.waitFor(function()
+				t = nearest(things(kinds), pos, reach)
+				return t ~= nil or not E.going()
+			end, seconds, 0.2)
+			return t
+		end
+		local t = look(5)
+		for i, s in area and not t and Logic.spiral(130, 9) or {} do
+			if i > 1 and E.going() and E.move(Ctx.ground(pos + Vector3.new(s[1], 0, s[2]))) then
+				t = look(1.2)
+			end
+			if t or not E.going() then
+				break
+			end
+		end
+		if not t then
+			return false, "nothing to use there"
+		end
+		return use(E, t), "could not get to it"
+	end
+	local function hinted(E, t, kinds): (boolean, string, number?) -- t = the answer to hint, job or gate
+		if type(t) ~= "table" then
+			return false, "the server did not answer"
+		end
+		if t.ok and typeof(t.Pos) == "Vector3" then
+			return find(E, t.Pos, kinds, t.Area == true)
+		end
+		local left = tonumber(t.Left or t.Wait)
+		if left and left > 0 then
+			return false, "the hint opens in " .. Logic.clock(left), left + 1
+		end
+		return false, "no hint: " .. (Logic.said(t) or "no reason given")
+	end
+
+	-- driving ------------------------------------------------------------------------------------------------------------
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	local function floorAt(x, y, z, skip): any
+		local ignore = { Workspace:FindFirstChild("PlayersCars"), Workspace:FindFirstChild("CustomerVehiclesV33"), Workspace:FindFirstChild("Characters") }
+		for _, p in Players:GetPlayers() do
+			if p.Character then
+				table.insert(ignore, p.Character)
+			end
+		end
+		table.insert(ignore, skip)
+		params.FilterDescendantsInstances = ignore
+		return Workspace:Raycast(Vector3.new(x, y + 6, z), Vector3.new(0, -60, 0), params)
+	end
+	local function still(m)
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.AssemblyLinearVelocity, p.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+			end
+		end
+	end
+	-- Drives the car the player sits in along the ground, at a speed a car can have: no jump, so nothing the server has to undo.
+	-- goal(at) -> the next point (and true = no stop there) or nil = there. going() ends it early. -> true when it arrived, studs driven, why not
+	local function drive(m, seat, goal, top, going): (boolean, number, string?)
+		local _, _, hum = Ctx.character()
+		local at = m:GetPivot()
+		local floor = floorAt(at.X, at.Y, at.Z, m)
+		local high = floor and math.clamp(at.Y - floor.Position.Y, 1, 7) or 3
+		local solid = {}
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") and p.CanCollide then
+				table.insert(solid, p)
+				p.CanCollide = false
+			end
+		end
+		local pos, look = at.Position, at.LookVector
+		local speed, gone, lost, why, there = 0, 0, 0, nil :: string?, false
+		local last = os.clock()
+		while true do
+			task.wait()
+			local dt = math.clamp(os.clock() - last, 0, 0.1)
+			last = os.clock()
+			if not going() then
+				why = "stopped"
+				break
+			elseif not hum or hum.SeatPart ~= seat or not m.Parent then
+				why = "you left the car"
+				break
+			elseif (m:GetPivot().Position - pos).Magnitude > 60 then
+				why = "the server put the car back"
+				break
+			end
+			local to, on = goal(pos)
+			if not to then
+				there = true
+				break
+			end
+			local way = Vector3.new(to.X - pos.X, 0, to.Z - pos.Z)
+			local left = way.Magnitude
+			speed = Logic.driveSpeed(speed, top, on and 1e4 or left, dt)
+			local step = math.min(speed * dt, left)
+			local nx = left > 0.01 and way.Unit or Vector3.new(look.X, 0, look.Z).Unit
+			local aim = pos + nx * step
+			local hit = LocalPlayer.GameplayPaused ~= true and floorAt(aim.X, pos.Y - high, aim.Z, m)
+			if hit then
+				lost = 0
+				pos = Vector3.new(aim.X, hit.Position.Y + high, aim.Z)
+				gone += step
+				look = nx
+			else -- the map there is not loaded yet
+				lost += dt
+				speed = 0
+				if lost > 10 then
+					why = "no road there"
+					break
+				end
+			end
+			m:PivotTo(CFrame.lookAt(pos, pos + look))
+			local v = look * speed
+			for _, p in solid do
+				p.AssemblyLinearVelocity, p.AssemblyAngularVelocity = v, Vector3.zero
+			end
+		end
+		still(m)
+		for _, p in solid do
+			if p.Parent then
+				p.CanCollide = true
+			end
+		end
+		if there then
+			task.wait(0.4)
+			if m.Parent and flat(m:GetPivot().Position, pos) > 20 then
+				return false, gone, "the server put the car back"
+			end
+		end
+		return there, gone, why
+	end
+	local function to(point, near): any -- a goal for drive()
+		return function(at)
+			return flat(at, point) > (near or 1) and point or nil
+		end
+	end
+	local function round(at, look): any -- circles of 150 studs beside the way the car looks
+		local side = Vector3.new(-look.Z, 0, look.X)
+		side = side.Magnitude > 0.1 and side.Unit or Vector3.new(1, 0, 0)
+		local mid = at + side * 150
+		return function(pos)
+			local out = Vector3.new(pos.X - mid.X, 0, pos.Z - mid.Z)
+			local a = (out.Magnitude > 1 and math.atan2(out.Z, out.X) or 0) + 0.35
+			return mid + Vector3.new(math.cos(a) * 150, 0, math.sin(a) * 150), true
+		end
+	end
+	local used: any = nil -- the folder of the car that is taken for the challenges
+	function ch.holds(folder): boolean -- Auto play does not sell it meanwhile
+		return used ~= nil and used == folder
+	end
+	local function dust(folder): number
+		local m = flip.model(folder)
+		return m and tonumber(m:GetAttribute("DLDustLevel")) or 0
+	end
+	local function pick(dirty): any
+		if used and used.Parent and flip.model(used) and used:GetAttribute("Listed") ~= true then
+			return used
+		end
+		local best, points = nil, -math.huge
+		for _, c in api.cars() do
+			if flip.model(c) and c:GetAttribute("Listed") ~= true then
+				local p = (CFG.BoughtSerials[c.Name] and 0 or 10) + (c:GetAttribute("IsBroken") == true and 0 or 5) + (dirty and dust(c) * 4 or 0)
+				if p > points then
+					best, points = c, p
+				end
+			end
+		end
+		return best
+	end
+	local function home(E) -- the car that was used goes back to the dealership
+		if not used then
+			return
+		end
+		local c = used
+		used = nil
+		api.getUp()
+		local m, own = flip.model(c), api.plotPos()
+		if m and own and flat(m:GetPivot().Position, own) > 200 then
+			for _ = 1, 30 do
+				local _, why = E.fire("Car.Return", c.Name)
+				if why ~= "early" then
+					break
+				end
+				task.wait(0.1)
+			end
+		end
+	end
+	ch.home = home
+	local function board(E, dirty): (any, any, string) -- sits in an own car. -> its model, its seat, why not
+		local c = pick(dirty)
+		if not c then
+			return nil, nil, "needs one of your cars that is not on sale"
+		end
+		used = c
+		local m = flip.model(c)
+		local _, _, hum = Ctx.character()
+		local seat = m:FindFirstChild("DriverSeat", true)
+		if hum and seat and hum.SeatPart == seat then
+			return m, seat, ""
+		end
+		say("getting into your car")
+		local spot = m:GetPivot().Position
+		if (Ctx.character() and select(2, Ctx.character()).Position - spot).Magnitude > 200 then -- it loads only near the player
+			api.getUp()
+			if not E.move(Ctx.ground(spot + Vector3.new(12, 0, 0))) then
+				return nil, nil, "could not get to your car"
+			end
+			Ctx.waitFor(function()
+				return m:FindFirstChild("DriverSeat", true) ~= nil or not E.going()
+			end, 5)
+		end
+		local floor = floorAt(spot.X, spot.Y, spot.Z, m)
+		local s, why = flip.sitDown(m, floor and floor.Position.Y or spot.Y - 3, E.move, E.going)
+		return s and m or nil, s, why
+	end
+	local function speed(): number
+		return math.clamp(CFG.ChSpeed, 60, 250)
+	end
+
+	-- the work: fn(E, list) -> did it work, why not, seconds until the next try (nil = longer after every miss) ----------
+	local DO: any = {}
+	local THING = { clue = true, npc = true, load = true, drop = true }
+	function DO.Gate(E)
+		say("going to your gatekeeper")
+		local t = hunt(E, "Hunt.Gate")
+		for _, g in things({ gate = true }) do
+			if g.owner == LocalPlayer.UserId then
+				api.getUp()
+				return use(E, g), "could not get to your gatekeeper"
+			end
+		end
+		return hinted(E, t, { gate = true })
+	end
+	local function step(E, list): (boolean, string, number?)
+		say(list[1].text)
+		return hinted(E, hunt(E, "Hunt.Hint", list[1].n), THING)
+	end
+	DO.Clue, DO.Talk, DO.Stamp = step, step, step
+	function DO.Job(E, list)
+		say("haraj job: " .. list[1].text)
+		return hinted(E, hunt(E, "Hunt.Job", list[1].n), { load = true, drop = true })
+	end
+	local tour: any = nil
+	function DO.Tag(E)
+		api.getUp()
+		local _, root = Ctx.character()
+		if not root then
+			return false, "no character"
+		end
+		local keys = shownKeys()
+		local function take(): boolean -- everything that is loaded around here
+			local got = false
+			for _ = 1, 12 do
+				local _, body = Ctx.character()
+				local t = body and E.going() and nearest(things({ tag = true }), body.Position, 700)
+				if not t or keys[t.key] == "used" then
+					break
+				end
+				local spots, n = CFG.TagSpots, 0
+				for _ in spots do
+					n += 1
+				end
+				if n < 400 then
+					spots[t.key] = Logic.spotText(t.pos.X, t.pos.Y, t.pos.Z)
+					Ctx.saveSettings()
+				end
+				say("picking up a price tag")
+				if not use(E, t) then
+					break
+				end
+				got = true
+				keys[t.key] = "used"
+				refresh(E, true)
+				if shownKeys()[t.key] then -- it did not count
+					break
+				end
+			end
+			return got
+		end
+		if take() then
+			return true, ""
+		end
+		for key, text in CFG.TagSpots do -- one that is there again
+			local x, y, z = Logic.spotRead(text)
+			if keys[key] == true and x and flat(root.Position, Vector3.new(x, y, z)) > 60 and not (tour and tour.tried[key]) then
+				tour = tour or { at = 0, tried = {}, list = nil }
+				tour.tried[key] = true
+				say("going to a price tag from before")
+				if E.move(Ctx.ground(Vector3.new(x, y, z))) then
+					task.wait(1)
+					return take() or nil, "still looking"
+				end
+			end
+		end
+		tour = tour or { at = 0, tried = {}, list = nil }
+		if not tour.list then
+			tour.list = {}
+			for _, s in api.stops() do
+				table.insert(tour.list, s.pos)
+			end
+			for _, s in ch.sites() do
+				table.insert(tour.list, s.pos)
+			end
+		end
+		tour.at += 1
+		local stop = tour.list[tour.at]
+		if not stop then
+			tour = nil
+			return false, "looked everywhere, no more price tags seen", 900
+		end
+		say(("looking for price tags, place %d of %d"):format(tour.at, #tour.list))
+		if E.move(Ctx.ground(stop)) then
+			Ctx.waitFor(function() -- the map around loads
+				return #things({ tag = true }) > 0 or not E.going()
+			end, 2.5, 0.2)
+			take()
+		end
+		return nil, "still looking" -- nil: neither a success nor a miss
+	end
+	function DO.Greet(E)
+		local plots = Workspace:FindFirstChild("Plots")
+		local own = api.myPlot()
+		local day = math.floor(Ctx.srvNow() / 86400)
+		for _, plot in plots and plots:GetChildren() or {} do
+			local key = day .. plot.Name
+			local part = plot:FindFirstChild("TpPart")
+			local owner = plot:GetAttribute("CurrentOwner")
+			local o = plot:FindFirstChild("CurrentOwner")
+			owner = owner or o and o:IsA("ValueBase") and (o :: any).Value
+			if plot ~= own and part and not ch.greeted[key] and owner ~= nil and owner ~= "" and owner ~= 0 then
+				ch.greeted[key] = true
+				say("visiting the gatekeeper of another player")
+				api.getUp()
+				if E.move(Ctx.ground(part.Position)) then
+					local t = nil
+					Ctx.waitFor(function()
+						t = nearest(things({ gate = true }), part.Position, 250)
+						return t ~= nil or not E.going()
+					end, 4, 0.2)
+					if t and t.owner ~= LocalPlayer.UserId then
+						use(E, t)
+						return true, "it did not count"
+					end
+				end
+				return nil, "no gatekeeper there"
+			end
+		end
+		return false, "no other gatekeeper on this server", 900
+	end
+	-- the photo places: the live list, or the client's own spare list (74052_MissionCenterV33)
+	local SITES = { { "north_mall", Vector3.new(-1070, 0.29, -1705) }, { "central_east", Vector3.new(2101, 0.84, -1080) }, { "laysen_side", Vector3.new(2500, 0.25, 1500) },
+		{ "roshn_west", Vector3.new(-2906.528, 0.84, -172.859) }, { "jax_side", Vector3.new(2209, 0.84, -122.875) }, { "najd_side", Vector3.new(-129.2, 0.25, -280) } }
+	function ch.sites(): any
+		local out = {}
+		local s = api.tow.state()
+		for _, a in s and type(s.AlbumSites) == "table" and s.AlbumSites or {} do
+			if type(a) == "table" and type(a.Id) == "string" and typeof(a.Position) == "Vector3" then
+				table.insert(out, { id = a.Id, pos = a.Position })
+			end
+		end
+		if #out == 0 then
+			for _, a in SITES do
+				table.insert(out, { id = a[1], pos = a[2] })
+			end
+		end
+		return out
+	end
+	function DO.Photo(E)
+		local wait = (tonumber(Tow.PhotoCooldown) or 600) + 5
+		local m, seat, why = board(E)
+		if not m then
+			return false, why
+		end
+		local here = m:GetPivot().Position
+		local best, points, soon = nil, math.huge, math.huge
+		for _, s in ch.sites() do
+			local at = ch.photoAt[s.id]
+			if at and os.clock() - at < wait then
+				soon = math.min(soon, wait - (os.clock() - at))
+			else
+				local p = flat(s.pos, here) + (at and 1e5 or 0) -- a new place first
+				if p < points then
+					best, points = s, p
+				end
+			end
+		end
+		if not best then
+			return false, "every photo place has to rest", soon
+		end
+		say("driving to a photo place")
+		local there, _, no = drive(m, seat, to(best.pos, 10), speed(), E.going)
+		if not there then
+			return false, no or "did not get there"
+		end
+		task.wait(0.6)
+		say("taking the photo")
+		local t, late = E.ask("City.Photo", best.id)
+		if type(t) == "table" and not t.Error then
+			api.tow.took(t)
+			ch.photoAt[best.id] = os.clock()
+			task.wait(0.5)
+			return true, "it did not count"
+		end
+		ch.photoAt[best.id] = os.clock() - wait + 120
+		return false, "no photo: " .. tostring(Logic.said(t) or late or "no answer")
+	end
+	function DO.Drive(E, list)
+		local m, seat, why = board(E)
+		if not m then
+			return false, why
+		end
+		local before, count = Logic.challengeSum(list, "Drive")
+		local ends = os.clock() + 45
+		local at = m:GetPivot()
+		say(("driving: %s, %s of %s km"):format(list[1].from, tostring(list[1].have), tostring(list[1].need)))
+		local _, studs, no = drive(m, seat, round(at.Position, at.LookVector), speed(), function()
+			return os.clock() < ends and E.going()
+		end)
+		if no ~= "stopped" then
+			return false, no or "the drive ended"
+		elseif os.clock() < ends then
+			return nil, "stopped"
+		end
+		ch.driven = (ch.driven or 0) + studs
+		refresh(E, true)
+		local now, left = Logic.challengeSum(open(), "Drive")
+		if now > before or left < count then -- fewer: one is done and off the list
+			Ctx.log(("challenges: %d studs driven, the game counted %s"):format(math.floor(ch.driven), now > before and Logic.commas(now - before) .. " km more" or "it"))
+			ch.driven = 0
+			return true, ""
+		elseif ch.driven > 12000 then -- 3.4 km of the smallest scale the game uses (0.28 m a stud)
+			ch.driven = 0
+			return false, "the game does not count this driving", 1800
+		end
+		return nil, "driving"
+	end
+
+	-- the car wash. What starts it stands nowhere in the client: the car goes into a bay, then the script waits and tries the prompts there
+	local WASH = Vector3.new(1775, 0, -185) -- LocationIcons.CarWash of build 4554
+	local function bay(): any
+		local icons = Workspace:FindFirstChild("LocationIcons")
+		local icon = icons and icons:FindFirstChild("CarWash")
+		local pos = icon and icon:IsA("BasePart") and icon.Position or WASH
+		local model = Workspace:FindFirstChild("Combined_Carwash_PhotoBay", true)
+		local floor = model and model:FindFirstChild("CW01_WashFloors_WetFloor", true)
+		return floor and floor:IsA("BasePart") and floor or nil, pos
+	end
+	function DO.Wash(E)
+		local m, seat, why = board(E, true)
+		if not m then
+			return false, why
+		end
+		if dust(used) < 1 then
+			say("getting your car dirty on sand")
+			local ends, sand = os.clock() + 60, nil :: any
+			local at = m:GetPivot().Position
+			for _, s in Logic.spiral(60, 49) do -- sand around here
+				local hit = floorAt(at.X + s[1], at.Y, at.Z + s[2], m)
+				if hit and (hit.Material == Enum.Material.Sand or hit.Material == Enum.Material.Ground or hit.Material == Enum.Material.Sandstone) then
+					sand = hit.Position
+					break
+				end
+			end
+			if not sand then
+				for _, s in api.stops() do
+					if string.find(s.name, "District_S", 1, true) and (not sand or flat(s.pos, at) < flat(sand, at)) then
+						sand = s.pos
+					end
+				end
+			end
+			local ok, _, no = drive(m, seat, to(sand, 5), speed(), E.going)
+			if not ok then
+				return false, no or "did not get to the sand"
+			end
+			at = m:GetPivot().Position
+			local side = true
+			drive(m, seat, function(pos)
+				local goal = at + Vector3.new(side and 90 or -90, 0, 0)
+				if flat(pos, goal) < 25 then
+					side = not side
+				end
+				return dust(used) < 1 and goal or nil
+			end, math.max(speed(), 120), function()
+				return os.clock() < ends and E.going()
+			end)
+			if dust(used) < 1 then
+				return false, "the car did not get dirty"
+			end
+		end
+		say("driving to the car wash")
+		local _, pos = bay()
+		local there, _, no = drive(m, seat, to(pos, 60), speed(), E.going)
+		if not there then
+			return false, no or "did not get to the car wash"
+		end
+		local floor = nil
+		Ctx.waitFor(function()
+			floor = bay()
+			return floor ~= nil or not E.going()
+		end, 5, 0.2)
+		if not floor then
+			return false, "the car wash was not found"
+		end
+		there, _, no = drive(m, seat, to(floor.Position, 1), 40, E.going)
+		if not there then
+			return false, no or "did not get into the bay"
+		end
+		local wide = floor.Size.X > floor.Size.Z -- the car stands along the bay, three bays side by side
+		m:PivotTo(CFrame.lookAt(m:GetPivot().Position, m:GetPivot().Position + (wide and floor.CFrame.LookVector or floor.CFrame.RightVector) * Vector3.new(1, 0, 1)))
+		still(m)
+		say("washing the car")
+		local was = dust(used)
+		local function begun(): boolean
+			return m:GetAttribute("DLWashStarted") ~= nil or dust(used) < was
+		end
+		local function started(seconds): boolean
+			return Ctx.waitFor(function()
+				return begun() or not E.going()
+			end, seconds, 0.2) and begun()
+		end
+		if not started(5) then
+			local names = {}
+			for _, p in Workspace:GetDescendants() do
+				if p:IsA("ProximityPrompt") and p.Enabled and p.Parent then
+					local holder = p.Parent
+					local spot = holder:IsA("Attachment") and holder.WorldPosition or holder:IsA("BasePart") and holder.Position
+					local what = string.lower(holder:GetFullName() .. " " .. p.Name .. " " .. p.ActionText .. " " .. p.ObjectText)
+					if spot and (spot - m:GetPivot().Position).Magnitude < 60 and not p:IsDescendantOf(m) then
+						table.insert(names, p.Name .. " / " .. p.ActionText)
+						if string.find(what, "wash", 1, true) and not begun() then
+							api.usePrompt(p)
+							started(4)
+						end
+					end
+				end
+			end
+			if not begun() then
+				Ctx.log("challenges: the car wash did not start. Prompts there: " .. (#names > 0 and table.concat(names, ", ", 1, math.min(#names, 8)) or "none"))
+				return false, "the car wash did not start", 1800
+			end
+		end
+		Ctx.waitFor(function()
+			return dust(used) < 1 and m:GetAttribute("DLWashStarted") == nil or not E.going()
+		end, (tonumber(m:GetAttribute("DLWashDuration")) or 78) + 15, 0.5)
+		return true, "it did not count"
+	end
+
+	-- a tow job from the list to the pay ------------------------------------------------------------------------------------
+	local TOW_STOP = { Done = true, Failed = true }
+	local function towAsk(E, name, ...): any
+		local a, b
+		for _ = 1, 40 do
+			a, b = E.ask(name, ...)
+			if b ~= "early" then
+				break
+			end
+			task.wait(0.1)
+		end
+		if type(a) == "table" then
+			api.tow.took(a)
+		end
+		return a, b
+	end
+	local function towJob(): any
+		local a = api.tow.active()
+		return a and not TOW_STOP[a.Stage] and a or nil
+	end
+	local function truckOf(a): any
+		for _, m in CollectionService:GetTagged("TowJobTruckV40") do
+			if m:IsA("Model") and (m:GetAttribute("TowJobIdV40") == a.Id or tostring(m:GetAttribute("TowOwnerV40")) == tostring(LocalPlayer.UserId)) then
+				return m
+			end
+		end
+		local folder = Workspace:FindFirstChild("CustomerVehiclesV33")
+		return folder and type(a.TruckName) == "string" and folder:FindFirstChild(a.TruckName) or nil
+	end
+	local function vec(v): any
+		return typeof(v) == "CFrame" and v.Position or typeof(v) == "Vector3" and v or nil
+	end
+	local function sitTruck(E, m): (any, string)
+		local seat = m:FindFirstChild("DriverSeat", true) or m:FindFirstChildWhichIsA("VehicleSeat", true)
+		local _, _, hum = Ctx.character()
+		if not seat or not hum then
+			return nil, "the truck is not loaded"
+		elseif hum.SeatPart == seat then
+			return seat, ""
+		end
+		if m:FindFirstChild("DrivePrompt", true) and seat.Name == "DriverSeat" then
+			return flip.sitDown(m, Ctx.ground(seat.Position + seat.CFrame.RightVector * 8).Y, E.move, E.going)
+		end
+		api.getUp()
+		if not E.move(Ctx.ground(seat.Position - seat.CFrame.RightVector * 7)) then
+			return nil, "could not get to the truck"
+		end
+		for _, p in m:GetDescendants() do
+			if p:IsA("ProximityPrompt") and p.Enabled then
+				api.usePrompt(p)
+				if Ctx.waitFor(function()
+					return hum.SeatPart == seat
+				end, 1.5) then
+					return seat, ""
+				end
+			end
+		end
+		return nil, "could not get into the truck"
+	end
+	local function towWork(E): (boolean, string)
+		local a = towJob()
+		if not a then
+			towAsk(E, "Tow.State")
+			a = towJob()
+		end
+		if not a then
+			local best = nil
+			for _, o in Logic.towOffers(api.tow.state(), Tow.Kinds or {}) do
+				if not best or o.km < best.km then -- each one counts the same, so the shortest
+					best = o
+				end
+			end
+			if not best then
+				return false, "no tow job is offered right now"
+			end
+			say("taking a tow job")
+			local home = api.plotPos()
+			local t, why = towAsk(E, "Tow.Accept", best.id)
+			Ctx.waitFor(function()
+				return towJob() ~= nil or not E.going()
+			end, 4)
+			if not towJob() and home and type(t) == "table" and t.Error and E.move(Ctx.ground(home)) then -- "the street beside you is full": from another place
+				task.wait(0.5)
+				t, why = towAsk(E, "Tow.Accept", best.id)
+				Ctx.waitFor(function()
+					return towJob() ~= nil or not E.going()
+				end, 4)
+			end
+			a = towJob()
+			if not a then
+				return false, "no tow job: " .. tostring(Logic.said(t) or why or "no answer")
+			end
+		end
+		local id = a.Id
+		local function job(): any
+			local now = api.tow.active()
+			return now and now.Id == id and now or nil
+		end
+		local function stage(...): boolean
+			local j = job()
+			return j ~= nil and table.find({ ... }, j.Stage) ~= nil
+		end
+		-- the truck
+		local truck = nil
+		local pos = vec(a.TruckPos)
+		if not truckOf(a) and pos then
+			api.getUp()
+			E.move(Ctx.ground(pos + Vector3.new(8, 0, 0)))
+		end
+		Ctx.waitFor(function()
+			local j = job()
+			truck = j and truckOf(j)
+			return truck ~= nil and truck:FindFirstChildWhichIsA("VehicleSeat", true) ~= nil or not E.going()
+		end, 10, 0.2)
+		if not truck then
+			return false, "the tow truck was not found"
+		end
+		say("getting into the tow truck")
+		local seat, why = sitTruck(E, truck)
+		if not seat then
+			return false, why
+		end
+		local top = math.min(speed(), 0.8 * (type(Tow.Unload) == "table" and tonumber(Tow.Unload.MaxStudsPerSecond) or 190))
+		local chassis = truck:FindFirstChild("Chassis")
+		if not chassis or not chassis:IsA("BasePart") then
+			return false, "the tow truck looks different"
+		end
+		-- the customer's car
+		if stage("ToTruck", "ToPickup") then
+			local cargo = vec(job().CargoPos) or vec(job().Pickup)
+			if not cargo then
+				return false, "the game did not say where the car is"
+			end
+			say("driving to the car to pick up")
+			local ok, _, no = drive(truck, seat, to(cargo, 45), top, E.going)
+			if not ok then
+				return false, no or "did not get to the car"
+			end
+			task.wait(1)
+			local folder, car, near = Workspace:FindFirstChild("CustomerVehiclesV33"), nil :: any, 20
+			for _, m in folder and folder:GetChildren() or {} do
+				local d = m ~= truck and m:IsA("Model") and flat(m:GetPivot().Position, cargo)
+				if d and d < near then
+					car, near = m, d
+				end
+			end
+			local at = car and car:GetPivot() or CFrame.new(cargo)
+			local bed = type(Tow.Bed) == "table" and tonumber(Tow.Bed.HingeZ) or 15.6
+			local load = type(Tow.Load) == "table" and Tow.Load or {}
+			local middle = ((tonumber(load.BackMin) or -4) + (tonumber(load.BackMax) or 16)) / 2
+			local look = at.LookVector * Vector3.new(1, 0, 1)
+			look = look.Magnitude > 0.1 and look.Unit or Vector3.new(0, 0, -1)
+			local answer: any = nil
+			for try = 1, 4 do -- in front of the car, behind it, then both a little nearer
+				if not E.going() or not stage("ToTruck", "ToPickup") then
+					break
+				end
+				say("loading the car")
+				local x, z, lx, lz = Logic.towStand(at.X, at.Z, look.X, look.Z, try % 2 == 1 and 1 or -1, bed, try <= 2 and middle or middle - 4)
+				ok, _, no = drive(truck, seat, to(Vector3.new(x, 0, z), 0.5), 30, E.going)
+				if not ok then
+					return false, no or "did not get to the car"
+				end
+				local y = truck:GetPivot().Y
+				local turn = CFrame.lookAt(Vector3.new(x, chassis.Position.Y, z), Vector3.new(x + lx, chassis.Position.Y, z + lz))
+				local goal = turn * chassis.CFrame:ToObjectSpace(truck:GetPivot())
+				truck:PivotTo(goal + Vector3.new(0, y - goal.Y, 0))
+				still(truck)
+				task.wait(1.2)
+				answer = towAsk(E, "Tow.Load", id)
+				if Ctx.waitFor(function()
+					return not stage("ToTruck", "ToPickup") or not E.going()
+				end, 2.5) then
+					break
+				end
+			end
+			if stage("ToTruck", "ToPickup") then
+				return false, "the car was not loaded: " .. tostring(Logic.said(answer) or "no answer")
+			end
+		end
+		Ctx.waitFor(function()
+			return not stage("Loading") or not E.going()
+		end, 20, 0.2)
+		if stage("Delivering", "Loading") then
+			local began = os.clock()
+			local drop = vec(job().Drop)
+			if not drop then
+				return false, "the game did not say where the car goes"
+			end
+			say("bringing the car to its place")
+			local ok, _, no = drive(truck, seat, to(drop, 2), top, E.going)
+			if not ok then
+				return false, no or "did not get to the drop-off"
+			end
+			Ctx.waitFor(function()
+				return os.clock() - began >= (type(Tow.Unload) == "table" and tonumber(Tow.Unload.MinSeconds) or 8) + 1 or not E.going()
+			end, 12)
+			local answer: any = nil
+			for _ = 1, 3 do
+				if not stage("Delivering", "Loading") or not E.going() then
+					break
+				end
+				still(truck)
+				task.wait(1)
+				answer = towAsk(E, "Tow.Unload", id)
+				Ctx.waitFor(function()
+					return not stage("Delivering", "Loading") or not E.going()
+				end, 2.5)
+			end
+			if stage("Delivering") then
+				return false, "the car was not unloaded: " .. tostring(Logic.said(answer) or "no answer")
+			end
+		end
+		say("taking the pay of the tow job")
+		Ctx.waitFor(function()
+			local j = job()
+			return not j or j.ClaimPending == true or TOW_STOP[j.Stage] or not E.going()
+		end, 20, 0.2)
+		if job() and job().ClaimPending then
+			towAsk(E, "Tow.Claim", id)
+			Ctx.waitFor(function()
+				return not job() or not job().ClaimPending
+			end, 4)
+		end
+		local j = job()
+		if j and (j.Stage == "Failed" or j.ClaimPending) then
+			return false, "the tow job was not counted"
+		end
+		return true, "it did not count"
+	end
+	function DO.Tow(E)
+		home(E)
+		local ok, why = towWork(E)
+		api.getUp()
+		if ok then
+			return true, why, nil
+		elseif not E.going() then
+			return nil, why
+		end
+		local a = towJob()
+		if a and (ch.fails.Tow or 0) >= 1 then -- twice the same job without success: another one next time
+			towAsk(E, "Tow.Cancel", a.Id)
+		end
+		return false, why, 100
+	end
+
+	-- one step after the other ------------------------------------------------------------------------------------------------
+	local function allowed(kind): boolean
+		local key = Logic.CHALLENGE_KEYS[kind]
+		return key ~= nil and DO[kind] ~= nil and CFG[key] == true
+	end
+	local function resting(kind): boolean
+		return ch.rest[kind] ~= nil and os.clock() < ch.rest[kind]
+	end
+	local function work(E): (boolean, number?) -- one step. false = nothing to do now; then the seconds until a short rest ends
+		refresh(E)
+		local list = open()
+		local kind = Logic.nextChallenge(list, allowed, resting)
+		if not kind then
+			local soon = nil
+			for _, c in list do
+				if allowed(c.kind) and ch.rest[c.kind] and ch.soft == c.kind then
+					soon = math.max(0, ch.rest[c.kind] - os.clock())
+				end
+			end
+			return false, soon
+		end
+		local mine = {}
+		for _, c in list do
+			if c.kind == kind then
+				table.insert(mine, c)
+			end
+		end
+		local mark = Logic.challengeMark(list, kind)
+		local fine, ok, why, wait = pcall(DO[kind], E, mine)
+		if not fine then
+			Ctx.log("challenges, " .. kind .. " error: " .. tostring(ok))
+			ok, why, wait = false, "something went wrong, see the Log", nil
+		end
+		if not E.going() then
+			return true
+		end
+		if ok == true and kind ~= "Drive" then -- the server's own state decides whether it counted
+			for _ = 1, 3 do
+				refresh(E, true)
+				if Logic.challengeMark(open(), kind) ~= mark then
+					break
+				end
+				task.wait(1)
+			end
+			ok = Logic.challengeMark(open(), kind) ~= mark
+			why = "it did not count"
+		end
+		if ok == true then
+			ch.count += 1
+			ch.fails[kind], ch.why[kind], ch.rest[kind] = nil, nil, nil
+			if kind ~= "Drive" then
+				Ctx.log("challenges: done, " .. mine[1].text)
+			end
+		elseif ok == false then
+			local n = (ch.fails[kind] or 0) + 1
+			ch.fails[kind], ch.why[kind] = n, why ~= "" and why or "it did not count"
+			ch.rest[kind] = os.clock() + (wait or math.min(120 * 2 ^ (n - 1), 1800))
+			ch.soft = wait and wait <= 180 and kind ~= "Tow" and kind or nil
+			if ch.told ~= kind .. ch.why[kind] then
+				ch.told = kind .. ch.why[kind]
+				Ctx.log(("challenges: %s: %s"):format(mine[1].text, ch.why[kind]))
+			end
+		end
+		return true
+	end
+	local function summary(): string
+		local n, why, seen = 0, {}, {}
+		for _, c in open() do
+			n += 1
+			local w = Logic.CHALLENGE_WHY[c.kind] or ch.why[c.kind] or DO[c.kind] == nil and "Auto play does buying and selling" or not allowed(c.kind) and "switched off"
+			if w and not seen[w] then
+				seen[w] = true
+				table.insert(why, c.text .. ": " .. w)
+			end
+		end
+		return n == 0 and "All challenges are done" or ("%d open. %s"):format(n, table.concat(why, "; ", 1, math.min(#why, 3)))
+	end
+
+	-- the button and the switch. run = { stopped } while the button's round goes on
+	local function stopped(run): boolean
+		return CFG.StoppedAt ~= 0 and CFG.StoppedAt ~= run.stopped
+	end
+	local function finish(run, why: string?)
+		if ch.run == run then
+			ch.run, ch.now = nil, "nothing right now"
+			ch.said = ("%d steps done. %s"):format(ch.count - run.from, why or summary())
+			Ctx.log("challenges: " .. ch.said)
+		end
+	end
+	api.always("challenges stop", 0.2, function()
+		if ch.run and stopped(ch.run) then
+			finish(ch.run, "Stopped")
+		end
+	end)
+	local shift, yieldTo = nil :: number?, 0
+	Ctx.job("challenges", 350, function()
+		local run = ch.run
+		if not run and not CFG.ChAuto or flip.hand() or flip.talking() then
+			return false
+		end
+		local function customer(): boolean
+			return CFG.AutoPlay and flip.customer() ~= nil
+		end
+		if customer() then
+			return false
+		end
+		local now = os.clock()
+		if not run and CFG.AutoPlay and not towJob() then -- both by themselves: two minutes of challenges, then three for the cars
+			if now < yieldTo then
+				return false
+			elseif shift and now - shift > 120 then
+				shift, yieldTo = nil, now + 180
+				home({ fire = Ctx.fire })
+				return false
+			end
+		end
+		local E = { move = Ctx.travel, ask = Ctx.ask, fire = Ctx.fire, going = function()
+			return Farm.running and (ch.run == run) and (run ~= nil or CFG.ChAuto) and (towJob() ~= nil or not customer())
+		end }
+		local did, soon = work(E)
+		if did then
+			shift = shift or now
+			return true
+		end
+		shift = nil
+		if run and soon then
+			say(("challenges: the next hint in %d s"):format(math.ceil(soon)))
+			return false
+		end
+		home(E)
+		if run then
+			finish(run)
+		elseif not run then
+			ch.now = "nothing right now"
+		end
+		return false
+	end)
+	local function press(): (string, string)
+		if ch.run then
+			finish(ch.run, "Stopped")
+			return "Stopped", "info"
+		elseif flip.hand() then
+			return "One thing at a time", "warn"
+		end
+		local run = { stopped = CFG.StoppedAt, from = ch.count }
+		ch.run, ch.said = run, nil
+		table.clear(ch.rest)
+		table.clear(ch.fails)
+		table.clear(ch.why)
+		tour, ch.told, ch.driven = nil, nil, 0
+		if Farm.running then
+			return "Doing the challenges", "good"
+		end
+		flip.hand(true)
+		local E = { ask = api.askNow, fire = api.fireNow, move = function(feet): boolean
+			return (api.quietTrip("a challenge", feet))
+		end, going = function(): boolean
+			return Farm.alive and not Farm.running and ch.run == run and not stopped(run)
+		end }
+		local ok, err = pcall(function()
+			while E.going() do
+				local did, soon = work(E)
+				if not did then
+					if not soon then
+						home(E)
+						finish(run)
+						return
+					end
+					ch.now = ("the next hint in %d s"):format(math.ceil(soon))
+					task.wait(1)
+				end
+				task.wait()
+			end
+		end)
+		flip.hand(false)
+		if not ok then
+			Ctx.log("challenges error: " .. tostring(err))
+			finish(run, "Something went wrong, see the Log")
+			return ch.said, "bad"
+		elseif ch.run == run and Farm.running then
+			return "The farm goes on with them", "info"
+		elseif ch.run == run then
+			finish(run, "Stopped")
+		end
+		return ch.said or "Stopped", "good"
+	end
+
+	Ctx.option({ tab = T, section = S, kind = "toggle", key = "ChAuto", default = false, title = "Do them automatically", hint = "While START is on. Takes turns with Auto play", order = 1, front = true })
+	Ctx.option({ tab = T, section = S, kind = "button", title = "Do challenges now", verb = "Start", style = "accent", hint = "Does everything that is open once. Press again to stop", order = 2, fn = press })
+	for i, o in { { "ChStory", "Story, haraj jobs and gatekeepers" }, { "ChTags", "Find price tags" }, { "ChPhoto", "City photos" }, { "ChDrive", "Drive the kilometres" }, { "ChWash", "Wash a car" }, { "ChTow", "Tow jobs" } } do
+		Ctx.option({ tab = T, section = S, kind = "toggle", key = o[1], default = true, title = o[2], order = 4 + i })
+	end
+	Ctx.option({ tab = T, section = S, kind = "slider", key = "ChSpeed", default = 150, min = 60, max = 250, step = 10, title = "Driving speed", hint = "In studs a second", order = 12 })
+	Ctx.option({ tab = T, section = S, kind = "info", title = "Now", order = 3, fn = function()
+		return (ch.run or CFG.ChAuto and Farm.running) and ch.now or "off"
+	end })
+	Ctx.option({ tab = T, section = S, kind = "info", title = "Open", order = 4, fn = function()
+		if ch.said and not ch.run then
+			return ch.said
+		elseif not state and not (api.missions and api.missions.known()) then
+			return "press Start to see them"
+		end
+		return summary()
+	end })
+	api.addGoals(function()
+		local out = {}
+		for _, c in open() do
+			if c.from ~= "Daily missions" then
+				table.insert(out, { name = c.text, what = Logic.CHALLENGE_WHY[c.kind] or "Challenge", have = c.have, need = c.need, group = c.from })
+			end
+		end
+		return out
+	end)
+	Ctx.row("Challenges", function()
+		return ("%s; %d steps done; %s"):format((ch.run or CFG.ChAuto) and ch.now or "off", ch.count, summary())
+	end)
 end
 end)
 
@@ -12371,9 +14692,13 @@ do
 			dress(look)
 		end
 		on(b, "Activated", function()
+			local ask = o.confirm
+			if type(ask) == "function" then
+				ask = ask()
+			end
 			if state.off then
 				return
-			elseif o.confirm and not asked then -- the second click within 3 s counts
+			elseif ask and not asked then -- the second click within 3 s counts
 				local mine = {}
 				asked = mine
 				b.Text = "Sure?"
@@ -14958,10 +17283,12 @@ do
 				end
 			end
 		end
+		local front = 0
 		for i, c in cards do
 			for _, x in c.options do
 				if x.o.front then
-					table.insert(cards, 1, table.remove(cards, i))
+					front += 1
+					table.insert(cards, front, table.remove(cards, i))
 					break
 				end
 			end

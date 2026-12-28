@@ -1,6 +1,6 @@
 # Kyzen: Car Sales 2
 
-Version 1.5.0. Buys cars, parks them on your plot, lists them, sells them to local customers and starts over.
+Version 1.9.0. Buys cars, parks them on your plot, lists them, sells them to local customers and starts over.
 
 ## Run it
 
@@ -24,6 +24,9 @@ Both keys can be changed under **Interface > Panel**.
 ## What is in it
 
 - **Auto play**: fills the garage, parks and lists the cars, bargains with customers, repeats
+- **Upgrade before selling**: repairs and upgrades the cars it bought in the workshop on your plot, only with in-game cash
+- **Sell all cars**: one button that parks and lists every car, or only the ones the script bought
+- **Challenges**: works through the event and daily missions (driving, photos, price tags, car wash, tow jobs), with a button or automatically. New in 1.9.0 and not tested in the live game yet
 - **Find cars by itself**: looks for the new house cars after every dealership reset
 - **Safety break**: rests 1 minute every 15 minutes, then goes on
 - **Market**: every car for sale with its likely profit, with sorting and filters
@@ -33,7 +36,8 @@ Both keys can be changed under **Interface > Panel**.
 
 ## Good to know
 
-- It only sells cars it bought itself, unless you turn on **Sell my other cars too**.
+- It only sells cars it bought itself, unless you turn on **Sell my other cars too** or press **Sell all** with **All** chosen.
+- Driving, photo and car wash challenges need one of your own cars that is not on sale.
 - **Always keep** sets the cash it never spends.
 - It never spends Robux.
 - Settings are saved in your executor's workspace folder, in files starting with `carsales2_`.
